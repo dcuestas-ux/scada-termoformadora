@@ -13,7 +13,13 @@ jobs:
       # las pruebas usan librerías de Node-RED (XML, MQTT) donde las deja una instalación normal de Windows
       - shell: bash
         run: npm install -g --prefix "$APPDATA/npm" node-red@5.0.0
-      - run: choco install mosquitto -y --no-progress
+      # instalador oficial: el paquete de Chocolatey falla
+      - shell: pwsh
+        run: |
+          $instalador = "$env:RUNNER_TEMP\mosquitto.exe"
+          Invoke-WebRequest https://mosquitto.org/files/binary/win64/mosquitto-2.0.22-install-windows-x64.exe -OutFile $instalador
+          Start-Process $instalador -ArgumentList '/S' -Wait
+          if (-not (Test-Path 'C:\Program Files\mosquitto\mosquitto.exe')) { throw 'Mosquitto no quedó instalado' }
       - name: Pruebas
         shell: bash
         run: |
