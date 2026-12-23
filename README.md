@@ -54,8 +54,8 @@ separados. Así se puede versionar, revisar y probar como cualquier otro código
 
 ## Pruebas
 
-Más de 700 comprobaciones automáticas ejecutan las funciones reales del flujo con un reloj simulado. No necesitan instalar
-paquetes, solo Node.js:
+Más de 700 comprobaciones automáticas ejecutan las funciones reales del flujo con un reloj simulado. Necesitan Node.js y
+Node-RED instalado globalmente (de ahí sale el lector de XML); `editor.js` necesita además Mosquitto en su carpeta por defecto:
 
 ```powershell
 node tools\generar_flujo.js
