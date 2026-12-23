@@ -3,7 +3,7 @@
 > **Documento histórico.** Es el encargo con el que se hizo el rediseño. Después se añadieron páginas y funciones, así que
 > no describe el SCADA actual: para eso están el `README.md` y el contrato de tópicos.
 
-## Especificación de diseño e implementación para Claude Code
+## Especificación de diseño e implementación
 
 **Proyecto:** Automatización de la línea de carga de la termoformadora
 E16\
