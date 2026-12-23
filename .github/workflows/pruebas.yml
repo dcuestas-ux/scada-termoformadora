@@ -10,6 +10,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      # las pruebas usan librerías de Node-RED (XML, MQTT) donde las deja una instalación normal de Windows
+      - shell: bash
+        run: npm install -g --prefix "$APPDATA/npm" node-red@5.0.0
+      - run: choco install mosquitto -y --no-progress
       - name: Pruebas
         shell: bash
         run: |
