@@ -1,0 +1,165 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Sistema visual del SCADA · Línea E16
+   Especificación: docs/Rediseno_SCADA_especificacion.md (§3 paleta, §6 tipografía)
+   HMI de alto rendimiento (ISA-101): fondos neutros, equipos en gris en condición
+   normal y el color reservado para lo que requiere atención.
+   Todas las plantillas usan estas variables: no hay colores fijos fuera de aquí.
+   ───────────────────────────────────────────────────────────────────────────── */
+:root {
+    /* marca (tomada del logo: cian, azul medio, azul profundo y azul marino) */
+    --apm-navy: #0D305A;
+    --apm-navy-2: #14406F;
+    --apm-deep: #035881;
+    --apm-blue: #007AA9;
+    --apm-cyan: #00BCD4;
+
+    /* estructura */
+    --apm-page-bg: #D9DFE6;
+    --apm-group-bg: #F6F8FA;
+    --apm-surface: #FFFFFF;
+    --apm-cab-bg: #E4EAF1;
+    --apm-border: #AFBDCC;
+    --apm-border-suave: #D3DCE6;
+    --apm-text: #0F2137;
+    --apm-text-2: #4A5C72;
+
+    /* equipos (cuerpo siempre gris) */
+    --apm-equipo: #A9B6C4;
+    --apm-equipo-claro: #CFD8E2;
+    --apm-rodillo: #5B6E84;
+    --apm-banda-sup: #8495A8;
+
+    /* COLOR CON DISCIPLINA (ISA-101): lo normal va sin color (grises, blanco y azul muy oscuro), incluida la marcha.
+       Rojo intenso: falla y alarma ALTA · ámbar intenso: alarma MEDIA · ocre suave: «mírelo», sin ser alarma
+       (tendencia, capacidad, ritmo bajo) · violeta: sin comunicación. El color nunca es la única señal. */
+    --apm-running: #1F2D3D;   --apm-running-bg: #FFFFFF;     /* en marcha: más claro que el fondo, con su palabra */
+    --apm-stopped: #627286;   --apm-stopped-bg: #E9EDF2;
+    --apm-fault: #B42318;     --apm-fault-bg: #F8E4E1;
+    --apm-warning: #A86A0C;   --apm-warning-bg: #F8EEDC;
+    --apm-warning-solido: #F2B33D;
+    --apm-offline: #6A4FA8;   --apm-offline-bg: #ECE9F5;
+    --apm-noresp: #9A4B16;    --apm-noresp-bg: #F5E6DA;
+
+    /* controles y acentos */
+    --apm-accent: var(--apm-blue);    --apm-accent-bg: #DDEFF7;
+    --apm-start: #FFFFFF;
+    --apm-stop: #14202E;      /* el botón más visible de la tarjeta, sin usar el rojo de las fallas */
+
+    /* producto */
+    --apm-pieza: #F2D58A;
+    --apm-pieza-borde: #9C7A36;
+
+    /* Bahnschrift es la letra DIN de señalización industrial; viene con Windows (no depende de internet) */
+    --apm-fuente: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', Arial, sans-serif;
+    --apm-mono: Consolas, 'Cascadia Mono', monospace;
+}
+
+/* Tipografía única y cifras tabulares (los valores no cambian de ancho al actualizarse) */
+body, .v-application, .v-application .text-body-1, .v-application .text-h6 {
+    font-family: var(--apm-fuente) !important;
+    color: var(--apm-text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Grupos: planos, sin sombra, borde fino y relleno compacto (Vuetify trae 16 px) */
+.nrdb-ui-group, .nrdb-ui-group .v-card {
+    box-shadow: none !important;
+}
+.nrdb-ui-group .v-card-text {
+    padding: 8px 10px !important;
+}
+.nrdb-ui-group .v-card-title {
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2px;
+    padding: 6px 10px 2px !important;
+    color: var(--apm-text);
+}
+
+/* Botones START / STOP: 34 px, planos, fáciles de pulsar */
+.apm-btn .v-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+    font-weight: 700 !important;
+    font-size: 13px !important;
+    letter-spacing: 0.8px;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+}
+
+/* Interruptor del permisivo, integrado en la tarjeta del robot */
+.apm-permisivo, .apm-permisivo .v-label, .apm-permisivo label {
+    font-size: 12px !important;
+    font-weight: 600;
+    color: var(--apm-text) !important;
+    opacity: 1 !important;
+}
+.apm-permisivo .v-switch .v-selection-control { min-height: 28px !important; height: 28px !important; }
+
+/* Bitácora: filas compactas y encabezado diferenciado */
+.apm-tabla table { font-size: 12.5px; }
+.apm-tabla th {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--apm-text-2) !important;
+    background: var(--apm-page-bg) !important;
+    height: 30px !important;
+}
+.apm-tabla td {
+    height: 29px !important;
+    border-bottom: 1px solid var(--apm-border-suave) !important;
+}
+.apm-tabla td:first-child { font-family: var(--apm-mono); }
+
+/* Tipo de evento (bitácora): texto de color, sin cápsulas */
+.apm-tipo { font-size: 11.5px; font-weight: 600; letter-spacing: 0.2px; }
+.apm-tipo-NORMAL, .apm-tipo-INFO, .apm-tipo-TAG, .apm-tipo-OPERACIÓN, .apm-tipo-ESTADO { color: var(--apm-text-2); }
+.apm-tipo-CONFIRMADO, .apm-tipo-ENLACE { color: var(--apm-running); }
+.apm-tipo-ALARMA { color: var(--apm-fault); }
+.apm-tipo-COMANDO { color: var(--apm-blue); }
+.apm-tipo-RECHAZO, .apm-tipo-TOMA_FALLIDA { color: var(--apm-text); }
+.apm-tipo-BLOQUEO { color: var(--apm-warning); }
+
+/* Indicador redondo común a todas las plantillas */
+.apm-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+    margin-right: 6px; vertical-align: 0; background: var(--apm-stopped);
+    flex: none;
+}
+
+/* Plantillas propias: sin barras de desplazamiento por redondeos de la rejilla */
+.apm-tpl { overflow: clip !important; }   /* clip, no hidden: al enfocar un botón el navegador no puede desplazar el contenido */
+
+/* ── paneles rectos con franja de título (como en un HMI industrial, no como tarjetas sueltas) ── */
+.nrdb-ui-group .v-card { border-radius: 0 !important; }
+.apm-cab {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin: -8px -10px 2px; padding: 4px 10px 3px;
+    background: var(--apm-cab-bg); border-bottom: 1px solid var(--apm-border);
+    color: var(--apm-navy); font-size: 13.5px; font-weight: 700; line-height: 1.35; white-space: nowrap;
+}
+.apm-cab > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.apm-cab small { font-size: 11.5px; font-weight: 400; color: var(--apm-text-2); overflow: hidden; text-overflow: ellipsis; }
+/* la barra superior ocupa su grupo completo, sin marco */
+.apm-grupo-barra .v-card { background: transparent !important; border: 0 !important; }
+.apm-grupo-barra .v-card-text { padding: 0 !important; }
+
+/* ── ficha de una alarma (franja y página Alarmas): qué hacer primero ── */
+.apm-fi-fondo { position: fixed; inset: 0; background: rgba(24, 35, 47, 0.45); display: flex; align-items: center; justify-content: center; z-index: 2200; }
+.apm-fi { width: min(600px, 94vw); max-height: 94vh; overflow-y: auto; background: #fff; border-top: 4px solid var(--apm-navy); border-radius: 2px; padding: 14px 20px 14px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3); font-family: var(--apm-fuente); color: var(--apm-text); white-space: normal; text-align: left; }
+.apm-fi-cab { display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid var(--apm-border-suave); padding-bottom: 9px; }
+.apm-fi-cab h3 { margin: 0 0 2px; font-size: 16px; line-height: 1.3; }
+.apm-fi-cab small { font-size: 12.5px; color: var(--apm-text-2); }
+.apm-fi-prio { flex: none; font-size: 11px; padding: 2px 7px; margin-top: 2px; }
+.apm-fi-ALTA { background: var(--apm-fault); color: #fff; }
+.apm-fi-MEDIA { background: var(--apm-warning-solido); color: #231600; }
+.apm-fi-BAJA { background: var(--apm-equipo-claro); color: var(--apm-text); }
+.apm-fi h4 { margin: 10px 0 3px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--apm-text-2); }
+.apm-fi ol, .apm-fi ul { margin: 0; padding-left: 20px; }
+.apm-fi li, .apm-fi p { font-size: 13.5px; line-height: 1.45; margin: 0 0 2px; }
+.apm-fi ol li { font-size: 14.5px; }
+.apm-fi-pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+.apm-fi-pie span { font-size: 12px; color: var(--apm-text-2); }
+.apm-fi-pie button { height: 34px; padding: 0 18px; border: 1px solid var(--apm-navy); border-radius: 2px; background: var(--apm-navy); color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }

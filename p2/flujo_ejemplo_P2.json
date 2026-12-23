@@ -1,0 +1,619 @@
+[
+    {
+        "id": "p2apm.tab",
+        "type": "tab",
+        "label": "P2 · Robot ABB → SCADA",
+        "disabled": false,
+        "env": [],
+        "info": "Puente entre el robot ABB (P2) y el SCADA del Portátil 3.\n\n1. Doble clic en cualquier nodo morado > lápiz del broker > Server: la IP del Portátil 3.\n2. Desplegar y probar con «ENSAYO · encender».\n3. Apagar el ensayo y conectar las lecturas y las órdenes del robot.\n\nDetalle: LEEME_P2.md"
+    },
+    {
+        "id": "p2apm.broker",
+        "type": "mqtt-broker",
+        "name": "SCADA · Portátil 3 (poner su IP)",
+        "broker": "IP_DEL_PORTATIL_3",
+        "port": "1883",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "15",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "apm/abb/online",
+        "birthQos": "1",
+        "birthRetain": "true",
+        "birthPayload": "1",
+        "birthMsg": {},
+        "closeTopic": "apm/abb/online",
+        "closeQos": "1",
+        "closeRetain": "true",
+        "closePayload": "0",
+        "closeMsg": {},
+        "willTopic": "apm/abb/online",
+        "willQos": "1",
+        "willRetain": "true",
+        "willPayload": "0",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "p2apm.c.scada",
+        "type": "comment",
+        "z": "p2apm.tab",
+        "name": "Del SCADA y de P1 (ya conectado)",
+        "info": "",
+        "x": 190,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "p2apm.in.cmd",
+        "type": "mqtt in",
+        "z": "p2apm.tab",
+        "name": "START / STOP del SCADA",
+        "topic": "apm/abb/cmd",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "p2apm.broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 180,
+        "y": 80,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.in.start",
+        "type": "mqtt in",
+        "z": "p2apm.tab",
+        "name": "P1 pide cargar una pieza",
+        "topic": "integramotion5/robot/start",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "p2apm.broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 190,
+        "y": 120,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.in.cfg",
+        "type": "mqtt in",
+        "z": "p2apm.tab",
+        "name": "Datos de la orden (producto y lote)",
+        "topic": "apm/abb/config",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "p2apm.broker",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 220,
+        "y": 200,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.tick",
+        "type": "inject",
+        "z": "p2apm.tab",
+        "name": "Cada segundo",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "topic": "tick",
+        "payload": "",
+        "payloadType": "date",
+        "x": 150,
+        "y": 160,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.c.ensayo",
+        "type": "comment",
+        "z": "p2apm.tab",
+        "name": "ENSAYO: robot inventado para probar la conexión (no mueve el real)",
+        "info": "",
+        "x": 290,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "p2apm.ens.on",
+        "type": "inject",
+        "z": "p2apm.tab",
+        "name": "ENSAYO · encender",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "ensayo",
+        "payload": "true",
+        "payloadType": "bool",
+        "x": 170,
+        "y": 260,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.ens.off",
+        "type": "inject",
+        "z": "p2apm.tab",
+        "name": "ENSAYO · apagar",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "ensayo",
+        "payload": "false",
+        "payloadType": "bool",
+        "x": 160,
+        "y": 300,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.c.leer",
+        "type": "comment",
+        "z": "p2apm.tab",
+        "name": "① CONECTAR AQUÍ lo que se LEE del robot (leer cada 1 s)",
+        "info": "Conecte la salida de cada lectura (el valor en msg.payload) al nodo con su nombre. Lo mínimo: «programa» (o «estado») y «piezas_cargadas» (o «carga_ok»). Lo que no tenga, déjelo sin conectar.",
+        "x": 260,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "p2apm.leer.estado",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "estado  (EN_MARCHA / DETENIDO / FALLA)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "estado",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 400,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.programa",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "programa  (RAPID corriendo: true/false)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "programa",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 440,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.falla",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "falla  (puerta, paro de emergencia: true/false)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "falla",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 480,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.piezas_cargadas",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "piezas_cargadas  (contador)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "piezas_cargadas",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 520,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.tomas_fallidas",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "tomas_fallidas  (contador)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "tomas_fallidas",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 560,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.carga_ok",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "carga_ok  (señal, si no hay contador)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "carga_ok",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 600,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.carga_fallida",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "carga_fallida  (señal)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "carga_fallida",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 640,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.pieza_tomada",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "pieza_tomada  (true/false)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "pieza_tomada",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 680,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.cavidad_llena",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "cavidad_llena  (true/false)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "cavidad_llena",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 720,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.leer.producto_robot",
+        "type": "change",
+        "z": "p2apm.tab",
+        "name": "producto_robot  (programa cargado: Q1 / Q2)",
+        "rules": [
+            {
+                "t": "set",
+                "p": "topic",
+                "pt": "msg",
+                "to": "producto_robot",
+                "tot": "str"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 240,
+        "y": 760,
+        "wires": [
+            [
+                "p2apm.puente"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.puente",
+        "type": "function",
+        "z": "p2apm.tab",
+        "name": "Puente P2 ↔ SCADA (no tocar)",
+        "func": "// PUENTE ENTRE EL ROBOT (P2) Y EL SCADA DEL PORTÁTIL 3. No hace falta tocar este nodo.\n// Reglas que cumple:\n//   · el estado sale SOLO de lo que se lee del robot, nunca de la orden recibida (si no, el «CONFIRMADO» sería falso)\n//   · publica cada segundo; si deja de llegar la lectura del robot, DEJA de publicar (el SCADA dirá «sin señal»):\n//     nunca repite como actual un dato viejo\n//   · una orden retenida en el broker no se obedece\n//   · el modo ENSAYO inventa un robot para probar la conexión: no mueve el real, y se anuncia como ensayo\n// Entradas (msg.topic): apm/abb/cmd · apm/abb/config · integramotion5/robot/start · tick (cada 1 s) · ensayo\n//   lecturas del robot: estado · programa · falla · piezas_cargadas · tomas_fallidas · carga_ok · carga_fallida · pieza_tomada\n//   · cavidad_llena · producto_robot (el programa que el robot tiene cargado: se lee de él, nunca se copia de lo recibido)\n// Salidas: 1 MQTT hacia el SCADA · 2 ARRANCAR el robot · 3 DETENER el robot · 4 CARGAR una pieza · 5 PRODUCTO a cargar\nconst CADUCA_S = 5;               // segundos sin lectura del robot para dejar de publicar (no subirlo para tapar un problema)\nconst ahora = Date.now();\nconst nuevo = (ensayo) => ({ datos: {}, leido: null, cuenta: { piezas_cargadas: 0, tomas_fallidas: 0 }, externo: {}, flanco: {}, pendientes: [],\n                             ensayo: !!ensayo, sim: ensayo ? { marcha: false, orden: null } : null, avisoEnsayo: false });\nlet m = context.get('m') || nuevo(false);\n\nconst mqtt = [];\nconst publicar = (topic, payload, qos) => mqtt.push({ topic, payload, qos: qos || 0, retain: false });\nconst tag = (nombre, v) => publicar('apm/abb/tag/' + nombre, v);\nconst salida = (arrancar, detener, cargar, producto) => {\n    context.set('m', m);\n    return [mqtt.length ? mqtt : null, arrancar || null, detener || null, cargar || null, producto || null];\n};\n\n// estado que se publica: la falla manda; si no, lo que diga «estado»; si no, el programa en ejecución\nconst estadoActual = () => {\n    const d = m.datos;\n    if (d.falla === true) return 'FALLA';\n    if (d.estado !== undefined) return d.estado;\n    if (d.programa !== undefined) return d.programa ? 'EN_MARCHA' : 'DETENIDO';\n    return null;\n};\nconst vigente = () => m.ensayo || (m.leido !== null && ahora - m.leido <= CADUCA_S * 1000);\n// contador que se publica: el del robot si lo entrega; si no, el que cuenta este nodo con carga_ok / carga_fallida\nconst contador = (nombre, senal) => m.externo[nombre] ? m.datos[nombre] : (m.flanco[senal] !== undefined ? m.cuenta[nombre] : undefined);\n\nconst foto = () => {\n    const estado = estadoActual();\n    if (estado) publicar('apm/abb/estado', estado);\n    if (m.datos.programa !== undefined) tag('programa', m.datos.programa);\n    const cargadas = contador('piezas_cargadas', 'carga_ok'), fallidas = contador('tomas_fallidas', 'carga_fallida');\n    if (cargadas !== undefined) tag('piezas_cargadas', cargadas);\n    if (fallidas !== undefined) tag('tomas_fallidas', fallidas);\n    for (const n of ['pieza_tomada', 'cavidad_llena']) if (m.datos[n] !== undefined) tag(n, m.datos[n]);\n    if (m.datos.producto_aplicado !== undefined) tag('producto_aplicado', m.datos.producto_aplicado);\n    // una vez en datos reales: borra en el SCADA un «ensayo» que hubiera quedado encendido\n    if (m.ensayo) tag('ensayo', true); else if (!m.avisoEnsayo && estado) { tag('ensayo', false); m.avisoEnsayo = true; }\n};\n\n// terminó una carga: se avisa a P1 con el número de la pieza pendiente más antigua\nconst terminar = (ok) => {\n    const p = m.pendientes.shift();\n    if (p) publicar('integramotion5/robot/done', { pieza: p.pieza, ok, ts: ahora }, 1);\n};\n\nconst mostrar = () => {\n    if (m.ensayo) node.status({ fill: 'yellow', shape: 'dot', text: `ENSAYO (datos inventados) · ${estadoActual()}` });\n    else if (m.leido === null) node.status({ fill: 'grey', shape: 'ring', text: 'esperando lecturas del robot' });\n    else if (!vigente()) node.status({ fill: 'red', shape: 'ring', text: `sin lectura del robot hace ${Math.round((ahora - m.leido) / 1000)} s: no se publica` });\n    else node.status({ fill: 'green', shape: 'dot', text: `${estadoActual()} · publicando` });\n};\n\nconst tema = msg.topic;\nlet v = msg.payload;\n\n// ── modo ensayo ──\nif (tema === 'ensayo') {\n    const encender = v === true || v === 'true';\n    if (encender === m.ensayo) return salida();\n    m = nuevo(encender);                                     // al entrar o salir se borra todo: no se mezclan datos\n    const pedido = context.get('pedido');\n    if (encender) { m.datos = Object.assign({ estado: 'DETENIDO', programa: false, piezas_cargadas: 0, tomas_fallidas: 0, pieza_tomada: false, cavidad_llena: false }, pedido ? { producto_aplicado: pedido } : {}); m.externo = { piezas_cargadas: true, tomas_fallidas: true }; foto(); }\n    else { tag('ensayo', false); m.avisoEnsayo = true; }\n    mostrar();\n    return salida();\n}\n\n// ── datos de la orden que envía el SCADA (retenidos: valen aunque lleguen al conectarse) ──\nif (tema === 'apm/abb/config') {\n    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { return salida(); } }\n    const id = v && typeof v.producto_id === 'string' ? v.producto_id.replace(/[^\\w.\\-]/g, '').slice(0, 20) : '';\n    if (!id || id === context.get('pedido')) return salida();            // sin orden, o el mismo producto: no hay que cambiar nada\n    context.set('pedido', id);\n    if (m.ensayo) { m.datos.producto_aplicado = id; tag('producto_aplicado', id); return salida(); }    // el ensayo nunca toca el robot real\n    return salida(null, null, null, { topic: 'producto', payload: id, lote: v.lote, orden: v.orden });\n}\n\n// ── órdenes del SCADA ──\nif (tema === 'apm/abb/cmd') {\n    if (msg.retain) { node.warn('Se ignora una orden RETENIDA en apm/abb/cmd (es vieja)'); return salida(); }\n    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { return salida(); } }\n    const cmd = v && v.cmd;\n    if (cmd !== 'START' && cmd !== 'STOP') return salida();\n    if (m.ensayo) { m.sim.orden = { marcha: cmd === 'START', desde: ahora + 500 }; return salida(); }     // el ensayo nunca toca el robot real\n    const orden = { topic: cmd, payload: cmd, id: v.id };\n    return cmd === 'START' ? salida(orden) : salida(null, orden);\n}\n\n// ── P1 pide cargar una pieza ──\nif (tema === 'integramotion5/robot/start') {\n    const pieza = Number(v && typeof v === 'object' ? v.pieza : v);\n    if (msg.retain || !Number.isInteger(pieza)) return salida();\n    if (!vigente() || estadoActual() !== 'EN_MARCHA') return salida();                     // robot detenido: no toma nada\n    if (m.pendientes.some((p) => p.pieza === pieza)) return salida();                     // aviso repetido: no se carga dos veces\n    m.pendientes.push({ pieza, t: ahora });\n    if (m.pendientes.length > 20) m.pendientes.shift();\n    if (m.ensayo) { m.datos.pieza_tomada = true; tag('pieza_tomada', true); return salida(); }\n    return salida(null, null, { topic: 'cargar', payload: pieza, pieza });\n}\n\n// ── cada segundo ──\nif (tema === 'tick') {\n    m.pendientes = m.pendientes.filter((p) => ahora - p.t < 60000);\n    if (m.ensayo) {\n        const s = m.sim;\n        if (s.orden && ahora >= s.orden.desde) { s.marcha = s.orden.marcha; s.orden = null; m.datos.estado = s.marcha ? 'EN_MARCHA' : 'DETENIDO'; m.datos.programa = s.marcha; if (!s.marcha) { m.pendientes = []; m.datos.pieza_tomada = false; } }\n        m.datos.cavidad_llena = false;\n        if (s.marcha && m.pendientes.length && ahora - m.pendientes[0].t >= 1500) {\n            m.datos.piezas_cargadas++; m.datos.pieza_tomada = false; m.datos.cavidad_llena = true; terminar(true);\n        }\n    }\n    if (vigente()) foto();\n    mostrar();\n    return salida();\n}\n\n// ── lecturas del robot ──\nconst BOOLEANAS = ['programa', 'falla', 'pieza_tomada', 'cavidad_llena', 'carga_ok', 'carga_fallida'];\nconst CONTADORES = ['piezas_cargadas', 'tomas_fallidas'];\nif (tema === 'producto_robot') {                           // el programa que el robot tiene cargado, leído de él\n    if (m.ensayo) return salida();\n    const id = String(v === null || v === undefined ? '' : v).trim().toUpperCase().replace(/[^\\w.\\-]/g, '').slice(0, 20);\n    if (!id) return salida();\n    const cambia = m.datos.producto_aplicado !== id;\n    m.datos.producto_aplicado = id;\n    if (cambia && vigente()) tag('producto_aplicado', id);\n    mostrar();\n    return salida();\n}\nif (!BOOLEANAS.includes(tema) && !CONTADORES.includes(tema) && tema !== 'estado') return salida();\nif (m.ensayo) return salida();                               // en ensayo no se mezclan lecturas reales\nconst antes = estadoActual(), estabaVigente = vigente();\nlet cambio = false;\n\nif (tema === 'estado') {\n    const s = String(v).trim().toUpperCase().replace(/\\s+/g, '_');\n    const e = ['EN_MARCHA', 'RUN', 'RUNNING', 'STARTED'].includes(s) ? 'EN_MARCHA' : (['DETENIDO', 'PARADO', 'STOP', 'STOPPED', 'IDLE', 'READY'].includes(s) ? 'DETENIDO'\n        : (['FALLA', 'FAULT', 'ERROR', 'EMERGENCIA', 'ESTOP'].includes(s) ? 'FALLA' : null));\n    if (!e) { node.warn(`«estado» no reconocido: ${s}. Use EN_MARCHA, DETENIDO o FALLA`); return salida(); }\n    m.datos.estado = e; m.leido = ahora;\n} else if (BOOLEANAS.includes(tema)) {\n    const b = (v === true || v === 1 || v === '1' || v === 'true') ? true : ((v === false || v === 0 || v === '0' || v === 'false') ? false : null);\n    if (b === null) { node.warn(`«${tema}» debe ser true o false y llegó: ${v}`); return salida(); }\n    if (tema === 'programa') m.leido = ahora;\n    if (tema === 'carga_ok' || tema === 'carga_fallida') {\n        const nombre = tema === 'carga_ok' ? 'piezas_cargadas' : 'tomas_fallidas';\n        const subida = m.flanco[tema] === false && b === true;      // solo cuenta el paso de false a true\n        m.flanco[tema] = b;\n        if (subida && !m.externo[nombre]) { m.cuenta[nombre]++; terminar(tema === 'carga_ok'); if (vigente()) tag(nombre, m.cuenta[nombre]); }\n    } else {\n        cambio = m.datos[tema] !== b;\n        m.datos[tema] = b;\n    }\n} else {\n    const n = Number(v);\n    if (v === '' || v === null || !Number.isInteger(n) || n < 0) { node.warn(`«${tema}» debe ser un número entero y llegó: ${v}`); return salida(); }\n    const previo = m.externo[tema] ? m.datos[tema] : null;       // la primera lectura es solo el punto de partida\n    m.externo[tema] = true; m.datos[tema] = n; cambio = previo !== n;\n    if (previo !== null && n > previo) for (let i = 0; i < Math.min(n - previo, 20); i++) terminar(tema === 'piezas_cargadas');\n}\n\n// lo que cambia se publica al momento (el SCADA espera la respuesta a START/STOP en menos de 5 s)\nif (vigente()) {\n    if (estadoActual() && (estadoActual() !== antes || !estabaVigente)) publicar('apm/abb/estado', estadoActual());\n    if (cambio && tema !== 'falla') tag(tema, m.datos[tema]);\n}\nmostrar();\nreturn salida();\n",
+        "outputs": 5,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 590,
+        "y": 160,
+        "wires": [
+            [
+                "p2apm.out"
+            ],
+            [
+                "p2apm.arrancar"
+            ],
+            [
+                "p2apm.detener"
+            ],
+            [
+                "p2apm.cargar"
+            ],
+            [
+                "p2apm.producto"
+            ]
+        ]
+    },
+    {
+        "id": "p2apm.out",
+        "type": "mqtt out",
+        "z": "p2apm.tab",
+        "name": "Hacia el SCADA",
+        "topic": "",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "p2apm.broker",
+        "x": 880,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "p2apm.c.ordenar",
+        "type": "comment",
+        "z": "p2apm.tab",
+        "name": "② CONECTAR AQUÍ lo que se le ORDENA al robot",
+        "info": "Junto a cada nodo verde, conecte su nodo de escritura al robot desde la MISMA salida del puente. Los nodos verdes solo muestran la orden en el panel de depuración.\nEl STOP del SCADA es operativo: las seguridades de la celda deben funcionar sin el SCADA.",
+        "x": 920,
+        "y": 170,
+        "wires": []
+    },
+    {
+        "id": "p2apm.arrancar",
+        "type": "debug",
+        "z": "p2apm.tab",
+        "name": "ARRANCAR el robot",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 890,
+        "y": 210,
+        "wires": []
+    },
+    {
+        "id": "p2apm.detener",
+        "type": "debug",
+        "z": "p2apm.tab",
+        "name": "DETENER el robot",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 890,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "p2apm.cargar",
+        "type": "debug",
+        "z": "p2apm.tab",
+        "name": "CARGAR la pieza (arrancar la rutina)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 940,
+        "y": 310,
+        "wires": []
+    },
+    {
+        "id": "p2apm.producto",
+        "type": "debug",
+        "z": "p2apm.tab",
+        "name": "PRODUCTO de la orden (cargar su programa)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 960,
+        "y": 360,
+        "wires": []
+    }
+]

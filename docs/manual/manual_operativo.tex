@@ -1,0 +1,929 @@
+% Manual operativo del SCADA de la línea E16. Compila con Tectonic, XeLaTeX o pdfLaTeX (dos pasadas).
+% Archivos que necesita: fichas_alarmas.tex (se genera con generar_fichas.js) y la carpeta img/.
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{iftex}
+% la misma letra sin remates con cualquiera de los dos compiladores
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{tgheros}
+\else
+  \usepackage{fontspec}
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\spanishplainpercent
+\usepackage[a4paper,top=22mm,bottom=20mm,left=18mm,right=18mm,headheight=26pt]{geometry}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{array,tabularx,longtable,booktabs}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{marino}{HTML}{0D305A}
+\definecolor{cian}{HTML}{007AA9}
+\definecolor{tenue}{HTML}{E9EEF3}
+\definecolor{rojo}{HTML}{B3261E}
+\definecolor{ambar}{HTML}{9A6200}
+\definecolor{gris}{HTML}{4A5C72}
+
+\newcommand{\version}{1.3}
+\newcommand{\fecha}{28 de noviembre de 2026}
+\newcommand{\codigo}{LF-E16-MO-001}
+
+\titleformat{\section}{\Large\bfseries\color{marino}}{\thesection}{0.7em}{}[{\color{cian}\titlerule[1.2pt]}]
+\titleformat{\subsection}{\large\bfseries\color{marino}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{cian}}{\thesubsubsection}{0.6em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Lácteos Fúquene S.A.S.\\ Línea E16 · Carga de la termoformadora}
+\fancyhead[R]{\small\color{gris}\codigo\ · Versión \version\\ Manual operativo del SCADA}
+\fancyfoot[R]{\small\color{gris}Página \thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{itemsep=1pt,topsep=2pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.22}
+\captionsetup{font=small,labelfont={bf,color=marino}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\cab}{\rowcolor{marino}}
+\newcommand{\encab}[1]{\textcolor{white}{\bfseries #1}}
+
+% nombres de botones y celdas tal como se leen en pantalla
+\newcommand{\boton}[1]{\textbf{«#1»}}
+\newcommand{\tema}[1]{\texttt{\small\detokenize{#1}}}
+
+% recuadro de advertencia
+\newsavebox{\cajaaviso}
+\newenvironment{aviso}[1][Atención]
+ {\par\medskip\noindent\begin{lrbox}{\cajaaviso}\begin{minipage}{\dimexpr\linewidth-5mm}\textbf{\color{rojo}#1.} }
+ {\end{minipage}\end{lrbox}{\color{rojo}\vrule width 2.2pt}\hspace{2.5mm}\usebox{\cajaaviso}\par\medskip}
+
+% captura de pantalla
+\newcommand{\captura}[3][\linewidth]{%
+ \begin{figure}[H]\centering
+ {\color{gris}\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[width=\dimexpr#1-1pt]{img/#2}}}
+ \caption{#3}\end{figure}}
+
+% ficha de alarma: prioridad, mensaje, cuándo y por qué, qué hacer, causa probable, consecuencia
+\newcommand{\ficha}[6]{%
+ \par\medskip\noindent
+ \begin{tabularx}{\linewidth}{|L{32mm}|Y|}
+ \hline
+ \rowcolor{tenue}\textbf{Prioridad #1} & \textbf{#2}\\ \hline
+ Cuándo responder & #3\\ \hline
+ Qué hacer & \vspace{-6pt}\begin{enumerate}#4\end{enumerate}\vspace{-8pt}\\ \hline
+ Causa probable & \vspace{-6pt}\begin{itemize}#5\end{itemize}\vspace{-8pt}\\ \hline
+ Si no se atiende & #6\\ \hline
+ \end{tabularx}\par}
+
+\begin{document}
+
+% ───────────────────────────── portada ─────────────────────────────
+\thispagestyle{empty}
+\vspace*{18mm}
+{\color{marino}\rule{\linewidth}{3pt}}\\[6mm]
+{\fontsize{26}{31}\selectfont\bfseries\color{marino} Manual operativo\\[2mm] SCADA de la línea E16}\\[5mm]
+{\large\color{gris} Carga de la termoformadora · Quesería de Lácteos Fúquene S.A.S.}\\[6mm]
+{\color{cian}\rule{\linewidth}{1.2pt}}
+
+\vfill
+\begin{tabularx}{\linewidth}{|L{45mm}|Y|}
+\hline
+\rowcolor{tenue}\multicolumn{2}{|l|}{\textbf{Control del documento}}\\ \hline
+Código & \codigo\\ \hline
+Versión y fecha & \version\ · \fecha\\ \hline
+Aplica a & SCADA en Node-RED (puerto 1881) de la línea E16, con la línea en Siemens NX y PLC, y la celda del robot ABB\\ \hline
+Estado & \textbf{Borrador para revisión.} Comprobado con pruebas automáticas y con el simulador. \textbf{No se ha probado con la línea, el PLC ni el robot reales.}\\ \hline
+\end{tabularx}
+
+\vspace{8mm}
+\begin{tabularx}{\linewidth}{|Y|Y|Y|}
+\hline
+\rowcolor{tenue}\textbf{Elaboró} & \textbf{Revisó} & \textbf{Aprobó}\\ \hline
+\rule{0pt}{14mm} & & \\ \hline
+\end{tabularx}
+\newpage
+
+\tableofcontents
+\newpage
+
+% ───────────────────────────── 1 ─────────────────────────────
+\section{Antes de empezar}
+
+\subsection{Para qué sirve y qué no hace}
+El SCADA permite \textbf{supervisar y operar} desde un solo panel la línea de carga de la termoformadora E16: la banda
+de entrada (línea NX, gobernada por un PLC) y el robot IRB 360 que deja cada pieza en el alvéolo de la termoformadora.
+Recibe además las órdenes del sistema de gestión de la producción (MES) y le entrega el resultado de cada turno.
+
+\begin{tabularx}{\linewidth}{|Y|Y|}
+\hline\cab \encab{El SCADA sí} & \encab{El SCADA no}\\ \hline
+Muestra el estado real de la banda y del robot, la inspección de peso y metal, las alarmas y el rendimiento del turno. &
+No es un sistema de seguridad. No reemplaza paros de emergencia, puertas, zonas ni enclavamientos de la celda.\\ \hline
+Envía START y STOP y comprueba que el equipo respondió. & No mueve directamente motores ni ejes: lo hacen el PLC y el controlador del robot.\\ \hline
+Coordina la banda y el robot como una sola línea (acople). & No garantiza ese acople si falla la red o este computador.\\ \hline
+Envía a los equipos el producto, el lote y el peso mínimo de la orden. & No decide el rechazo por peso: lo decide la inspección de la línea.\\ \hline
+Cuenta la producción por orden y por lote y cierra el turno con su informe. & No planea la producción ni libera o retiene lotes: eso es del MES y de Calidad.\\ \hline
+\end{tabularx}
+
+\begin{aviso}[Seguridad]
+El \boton{STOP} del panel es una parada \textbf{de operación} que viaja por la red. Ante un riesgo para una persona se usa
+el \textbf{paro de emergencia} del equipo o de la celda. Si el panel dice que no hay conexión, el STOP no va a llegar: se
+detiene en el equipo.
+\end{aviso}
+
+\subsection{Quién usa este manual}
+\begin{tabularx}{\linewidth}{|L{38mm}|Y|L{38mm}|}
+\hline\cab \encab{Persona} & \encab{Qué hace} & \encab{Secciones}\\ \hline
+Operador & Arranca y para la línea, atiende alarmas, declara paros, responde órdenes y pedidos del MES. & 3 a 8, 11 y anexo A\\ \hline
+Supervisor & Además, cierra y reinicia el turno, suprime alarmas, activa el acople. & 3 a 10\\ \hline
+Responsable del sistema & Enciende el SCADA, la red, los accesos, el correo y las copias. & 3, 10 a 15\\ \hline
+\end{tabularx}
+
+\subsection{Cómo se escriben las cosas aquí}
+Los nombres entre comillas y en negrita, como \boton{Cerrar turno}, se leen igual en la pantalla. Los textos en letra de
+máquina, como \tema{apm/nx/config}, son nombres técnicos de mensajes o archivos.
+
+% ───────────────────────────── 2 ─────────────────────────────
+\section{La línea y el sistema}
+
+\subsection{El proceso}
+Las bandejas salen del oreo y avanzan por la banda de entrada hasta la \textbf{zona de toma}. El robot toma la pieza y la
+deja en el alvéolo de la termoformadora E16. Después, una banda de transferencia la lleva a la \textbf{inspección E18}
+(peso y detector de metales); las conformes siguen al encajado E19. En el gemelo digital de la línea, el peso y la
+detección de metales son simulados.
+
+\subsection{Los equipos y cómo se comunican}
+Los tres equipos se comunican por mensajes MQTT a través de un único servidor de mensajes (\emph{broker} Mosquitto) que
+corre en el computador del SCADA. La línea y el robot no se hablan directamente: todo pasa por ese broker.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,
+  caja/.style={draw=marino,line width=0.9pt,rounded corners=1.5pt,align=center,minimum height=15mm,text width=40mm},
+  f/.style={-{Latex[length=2.4mm]},color=cian,line width=0.9pt},
+  d/.style={{Latex[length=2.4mm]}-{Latex[length=2.4mm]},color=cian,line width=0.9pt}]
+\node[caja,fill=tenue] (broker) {\textbf{Computador SCADA}\\ Broker Mosquitto (1883)\\ Panel y lógica (1881)};
+\node[caja,left=18mm of broker] (nx) {\textbf{Línea NX (P1)}\\ PLC y gemelo digital\\ Node-RED};
+\node[caja,right=18mm of broker] (abb) {\textbf{Robot ABB (P2)}\\ RobotStudio\\ Node-RED};
+\node[caja,above=14mm of broker] (mes) {\textbf{MES} (nivel 3)\\ órdenes e informes};
+\draw[d] (nx) -- (broker);
+\draw[d] (broker) -- (abb);
+\draw[d] (broker) -- (mes);
+\end{tikzpicture}
+\caption{Arquitectura en estrella con el computador del SCADA al centro.}
+\end{figure}
+
+La señal que arranca cada ciclo del robot es \tema{integramotion5/robot/start}: la publica la línea y el robot la escucha.
+Al terminar, el robot responde con \tema{integramotion5/robot/done}. El SCADA escucha las dos y mide el tiempo de respuesta.
+
+\begin{aviso}[Punto único de falla]
+Si el computador del SCADA o su broker se detienen, la línea y el robot pierden la comunicación entre sí. En una planta
+real se necesitaría un broker redundante o un enlace directo entre el PLC y el controlador del robot.
+\end{aviso}
+
+\subsection{Lo que se necesita en el computador del SCADA}
+\begin{tabularx}{\linewidth}{|L{55mm}|Y|}
+\hline\cab \encab{Componente} & \encab{Versión con la que se comprobó este manual}\\ \hline
+Windows & Windows 11\\ \hline
+Node.js y Node-RED & Node.js 24.13.1 · Node-RED 5.0 instalado para todo el equipo\\ \hline
+Dashboard de Node-RED & FlowFuse Dashboard 1.30.2 y nodo de correo 5.2.5, dentro de la carpeta del proyecto\\ \hline
+Servidor de mensajes & Mosquitto 2.0.22 como servicio de Windows\\ \hline
+Navegador & Firefox, o el predeterminado. Para generar el PDF hace falta Edge o Chrome.\\ \hline
+Pantalla & El panel está diseñado para verse sin desplazarse a 1366 × 620 puntos útiles\\ \hline
+\end{tabularx}
+
+% ───────────────────────────── 3 ─────────────────────────────
+\section{Encender, apagar y preparar el turno}
+
+\subsection{Los accesos directos}
+Están en la carpeta del proyecto. Se abren con doble clic.
+
+\begin{tabularx}{\linewidth}{|L{55mm}|Y|}
+\hline\cab \encab{Archivo} & \encab{Para qué}\\ \hline
+\texttt{Iniciar SCADA.cmd} & \textbf{El normal.} Modo real: sin simulador, esperando a la línea y al robot.\\ \hline
+\texttt{Detener SCADA.cmd} & Apaga el SCADA. No apaga Mosquitto, que es un servicio de Windows.\\ \hline
+\texttt{Practicar con simulador.cmd} & Solo para practicar sin los equipos (sección 13).\\ \hline
+\texttt{Monitor de prueba.cmd} & Muestra qué llega de la línea y del robot. Solo escucha (sección 12).\\ \hline
+\texttt{Usuarios del SCADA.cmd} & Usuarios del panel y contraseña del editor (sección 10).\\ \hline
+\end{tabularx}
+
+\begin{aviso}[Reiniciar borra el turno en curso]
+Cualquiera de los dos \texttt{Iniciar} apaga el SCADA que esté abierto y lo vuelve a abrir en limpio: los contadores, el
+OEE, la orden en curso, la cola y las sesiones \textbf{vuelven a cero}. El turno que no se cerró no se
+recupera. No reinicie a mitad de turno salvo que haga falta.
+\end{aviso}
+
+\subsection{Encendido del día}
+\begin{enumerate}
+\item Conecte los tres computadores a la misma red (por ejemplo, el punto de acceso de un celular).
+\item En el computador del SCADA, haga doble clic en \texttt{Iniciar SCADA.cmd}, \textbf{antes} de que la línea y el robot se conecten. Si la vez anterior se usó el simulador, este paso borra lo que dejó en el broker.
+\item Espere a que se abra el panel. El arranque puede tardar; si pasan 3 minutos sin respuesta, aparece un mensaje de error. Queda una ventana minimizada llamada \boton{SCADA P3}: \textbf{cerrarla apaga el SCADA}.
+\item Toque la celda \boton{Sonido} de la barra superior y suba el volumen. El navegador no deja sonar nada antes de ese clic.
+\item Si hay usuarios creados, pulse \boton{Entrar} e inicie sesión (sección 10). Sin sesión no salen los START.
+\item Pida que se conecten la línea y el robot con la dirección de este computador (sección 12).
+\item Compruebe en la barra: \boton{MQTT} conectado, y la línea NX y el robot ABB en línea o activos.
+\item En la página Turno, pulse \boton{Datos del turno} y escriba el responsable y los trabajadores.
+\end{enumerate}
+
+Mientras la línea y el robot no se hayan conectado, es normal ver alarmas de «sin señal».
+
+\subsection{Direcciones del panel}
+Solo se abren desde el propio computador del SCADA.
+
+\begin{tabularx}{\linewidth}{|L{45mm}|Y|}
+\hline\cab \encab{Pantalla} & \encab{Dirección}\\ \hline
+Operación & \url{http://localhost:1881/dashboard/scada}\\ \hline
+Turno & \url{http://localhost:1881/dashboard/tendencias}\\ \hline
+Calidad & \url{http://localhost:1881/dashboard/calidad}\\ \hline
+Alarmas & \url{http://localhost:1881/dashboard/alarmas}\\ \hline
+Editor del programa & \url{http://localhost:1881}\\ \hline
+\end{tabularx}
+
+\subsection{Apagado al terminar}
+\begin{enumerate}
+\item Cierre el turno (sección 7). Si apaga sin cerrarlo, no queda informe.
+\item Pulse \boton{PARAR LÍNEA} y confirme en los equipos que quedaron detenidos.
+\item Haga doble clic en \texttt{Detener SCADA.cmd}.
+\end{enumerate}
+
+% ───────────────────────────── 4 ─────────────────────────────
+\section{Las pantallas}
+
+En el anexo~\ref{anexo:pantallas} están las mismas pantallas ampliadas.
+
+\subsection{La barra superior}
+Es igual en todas las pantallas y no cambia de altura.
+
+\begin{tabularx}{\linewidth}{|L{40mm}|Y|}
+\hline\cab \encab{Celda o zona} & \encab{Qué muestra o hace}\\ \hline
+Nombres de las pantallas & Cambian entre Operación, Turno y Calidad. La página de alarmas se abre con la celda de alarmas.\\ \hline
+\boton{MQTT} & Si el SCADA está conectado al broker.\\ \hline
+\boton{Línea NX} y \boton{Robot ABB} & Enlace con cada equipo: \emph{En línea}, \emph{Activo} (llegan datos, pero el equipo no avisa cuándo se desconecta), \emph{Desconectado} o \emph{Sin señal}.\\ \hline
+\boton{Entrar} & Solo aparece si hay usuarios creados. Muestra quién tiene la sesión.\\ \hline
+\boton{Sonido} & Activa o apaga el aviso sonoro.\\ \hline
+\boton{Alarmas} & Cuántas alarmas hay activas, cuántas sin reconocer y cuántas suprimidas. Abre la página de alarmas.\\ \hline
+Franja inferior & Una sola cosa a la vez: la decisión pendiente más importante o, si no hay, la alarma principal con \boton{Qué hacer}, \boton{Silenciar} y \boton{Reconocer}.\\ \hline
+\end{tabularx}
+
+La franja muestra, en este orden de importancia: un pedido del MES, una orden cumplida,
+un paro programado y, por último, las alarmas. El aviso de paro programado deja
+ver primero las alarmas sin reconocer. Los botones de una decisión se activan un segundo después de aparecer, para que
+nadie los pulse sin querer.
+
+\subsection{Qué significa cada color}
+El panel sigue la idea de la norma ISA-101: lo normal, incluida la marcha, va \textbf{sin color}. El color pide atención.
+Cada estado se lee además con palabras.
+
+\begin{tabularx}{\linewidth}{|L{40mm}|Y|}
+\hline\cab \encab{Color} & \encab{Significado}\\ \hline
+Blanco, gris y azul muy oscuro & Normal: en marcha o detenido.\\ \hline
+Rojo intenso & Falla o alarma de prioridad ALTA.\\ \hline
+Ámbar intenso & Alarma de prioridad MEDIA.\\ \hline
+Ocre suave & Conviene mirarlo, sin ser una alarma.\\ \hline
+Violeta (con contorno punteado) & Sin comunicación: no se sabe qué hace el equipo.\\ \hline
+Cian & Hay una decisión esperando.\\ \hline
+\end{tabularx}
+
+El botón \boton{STOP} es el más oscuro y lleva un cuadrado; \boton{START} es blanco y lleva un triángulo.
+
+\subsection{Operación: qué pasa ahora}
+\captura{11_operacion.png}{Pantalla de Operación. Captura tomada con el simulador.}
+
+\textbf{Arriba} están \boton{ARRANCAR LÍNEA} y \boton{PARAR LÍNEA}, el aviso de la línea acoplada y, cuando hay orden, lo
+que se envió a los equipos y si cada uno lo aplica.
+
+\textbf{El sinóptico} dibuja la línea de izquierda a derecha según los datos reales: la banda solo se mueve si su motor
+está en marcha, y la pieza aparece en la zona de toma solo si el sensor la ve. Lo que viene de la línea se atenúa si se
+pierde la comunicación. Un contorno oscuro grueso en la inspección indica que el cilindro está rechazando.
+
+\textbf{Tarjeta Línea NX.} Enlace, estado, resultado del último comando, un resumen (banda, piezas tomadas, conformes y
+rechazadas) y los pasos activos de sus secuencias. \boton{Ver las variables} cambia a la lista completa dentro de la misma
+tarjeta.
+
+\textbf{Tarjeta Robot ABB.} Igual, con programa, piezas cargadas, tomas fallidas y tiempo de respuesta. Debajo está el
+interruptor \boton{Línea acoplada}.
+
+\textbf{Rendimiento del ciclo.} Segundos por pieza frente a la meta con robot (6,0 s) y la carga a mano (9,4 s), piezas por
+hora, piezas cargadas y tomas fallidas. En los primeros segundos las cifras todavía no son representativas.
+
+\subsection{Turno: cómo va el turno}
+\captura{20_turno.png}{Pantalla del Turno. Captura tomada con el simulador.}
+
+\begin{tabularx}{\linewidth}{|L{40mm}|Y|}
+\hline\cab \encab{Zona} & \encab{Cómo se lee}\\ \hline
+OEE de la línea & Disponibilidad, rendimiento y calidad acumulados del turno (fórmulas en el anexo C), con la referencia del caso: 70 \% con robot y 62 \% a mano. Muestra la orden en curso y el último cierre.\\ \hline
+Línea de tiempo & Cuándo estuvo cada parte en marcha, detenida, en falla o sin comunicación. El porcentaje es sobre todo el turno transcurrido. Con órdenes o paros programados aparece la fila \emph{Programa}. Al pasar el cursor por un tramo se ven sus horas.\\ \hline
+Pérdidas del turno & En piezas: las posibles, menos las perdidas por paros, por marcha lenta y por rechazos, dan las buenas.\\ \hline
+Ritmo & Piezas buenas por minuto: actual (últimos 5 minutos), ideal y, con orden, el requerido para cumplir su ventana, con una frase que dice si alcanza.\\ \hline
+Bitácora & Cada suceso con hora, sistema, tipo y mensaje: comandos, confirmaciones, alarmas, decisiones y accesos.\\ \hline
+Botones & \boton{Reiniciar turno}, \boton{Datos del turno}, \boton{Paro programado} y \boton{Cerrar turno}.\\ \hline
+\end{tabularx}
+
+\subsection{Calidad: cómo está el producto}
+\captura{30_calidad.png}{Pantalla de Calidad (inspección E18). Captura tomada con el simulador.}
+
+Muestra la última pieza (peso, resultado, causa, lote y margen frente al mínimo), la calidad del turno, los rechazos por
+causa, la distribución del peso, el peso en el tiempo y una tabla de las últimas inspecciones. El botón \boton{Forzar
+rechazo (prueba)} pide a la línea rechazar la siguiente pieza: sirve para comprobar el efecto, no para operar.
+
+\textbf{Capacidad del peso (Cpk).} Compara el peso medio con el mínimo, en función de cuánto varía:
+
+\begin{tabularx}{\linewidth}{|L{30mm}|L{30mm}|Y|}
+\hline\cab \encab{Cpk} & \encab{Texto} & \encab{Cómo leerlo}\\ \hline
+1,33 o más & capaz & El proceso tiene holgura frente al mínimo.\\ \hline
+De 1,00 a 1,33 & marginal & Hay poca holgura.\\ \hline
+Menos de 1,00 & no capaz & Se esperan piezas bajo el mínimo.\\ \hline
+\end{tabularx}
+
+Con menos de 30 piezas la cifra es solo indicativa. El panel muestra además el peso medio con el que el Cpk sería 1,33.
+Cambiar la consigna de peso es una decisión del MES y de ingeniería de proceso, no del operador desde este panel.
+
+\textbf{Peso en el tiempo.} Cada punto es el promedio de 5 piezas seguidas. Con las primeras 100 piezas del turno (o de
+un producto) se fija la \emph{franja habitual}. Después el panel avisa si el promedio sale de la franja, o si 9 grupos
+seguidos quedan al mismo lado del centro. La franja \textbf{no es una especificación} y el aviso \textbf{no es una
+alarma}: es una invitación a mirar. Con el peso estable también puede aparecer de vez en cuando.
+
+\subsection{Alarmas: qué pide atención}
+\captura{40_alarmas.png}{Pantalla de Alarmas. Captura tomada con el simulador.}
+
+Arriba, los indicadores del turno frente a sus referencias. Debajo, las alarmas activas y las suprimidas, las que más se
+activaron y el reparto por prioridad. Se explica en la sección 8.
+
+% ───────────────────────────── 5 ─────────────────────────────
+\section{Arrancar y parar}
+
+\subsection{La línea como una sola}
+Con el interruptor \boton{Línea acoplada} encendido (así abre el SCADA):
+
+\begin{itemize}
+\item \boton{ARRANCAR LÍNEA} envía START a la línea NX y, cuando está en marcha, START al robot. Si no se completa en 20 segundos, se cancela y queda anotado.
+\item \boton{PARAR LÍNEA} envía STOP a los dos.
+\item Con los dos en marcha, si uno se detiene o entra en falla, el SCADA envía STOP al otro.
+\item Si el robot queda en marcha durante 5 segundos con la línea detenida, recibe STOP.
+\item Se bloquea el START del robot si la línea NX no está en marcha. Un STOP \textbf{nunca} se bloquea.
+\item Se mira el estado de la línea, no el motor de la banda, que se detiene solo en cada ciclo.
+\item Sin comunicación con un equipo, el acople no envía nada: no se sabe qué está haciendo.
+\item Cualquier STOP cancela un arranque que esté en curso.
+\end{itemize}
+
+Para arrancar la línea no debe haber un equipo en falla ni sin comunicación.
+
+\subsection{Arrancar}
+\begin{enumerate}
+\item Compruebe en la franja que no haya alarmas ALTA y que los dos equipos estén comunicados.
+\item Compruebe en el sitio que se puede mover la línea y la celda.
+\item Pulse \boton{ARRANCAR LÍNEA}.
+\item Espere la confirmación en las dos tarjetas y mire que la banda y el robot realmente se muevan.
+\end{enumerate}
+
+\subsection{Parar}
+Pulse \boton{PARAR LÍNEA}. No pide sesión. Confirme en las tarjetas que los dos quedaron \emph{confirmados} y, si alguno no
+responde, deténgalo en el equipo.
+
+\subsection{Operar cada equipo por separado}
+Para pruebas de integración o para mostrar los controles independientes, un supervisor apaga \boton{Línea acoplada}.
+Entonces cada tarjeta se maneja con sus propios \boton{START} y \boton{STOP}. Vuelva a encenderlo al terminar.
+
+\subsection{Cómo saber si el equipo obedeció}
+El SCADA no da un comando por cumplido porque lo envió: espera a que el equipo informe el estado nuevo.
+
+\begin{tabularx}{\linewidth}{|L{33mm}|Y|Y|}
+\hline\cab \encab{En la tarjeta} & \encab{Qué pasó} & \encab{Qué hacer}\\ \hline
+ENVIADO & Se está esperando la respuesta. & Esperar hasta 5 segundos.\\ \hline
+CONFIRMADO & El equipo pasó al estado pedido. Muestra cuánto tardó. & Nada. Si tardó más de 5 s queda anotado «fuera de plazo».\\ \hline
+SIN CAMBIO & Ya estaba en ese estado. & Nada.\\ \hline
+BLOQUEADO & La línea acoplada impidió el START del robot. & Arrancar primero la línea.\\ \hline
+SIN RESPUESTA & No cambió en 5 segundos. Salta una alarma ALTA. & Mirar el equipo. Ver la ficha de la alarma.\\ \hline
+RECHAZADO & El equipo pasó a falla. & Atender la falla en el equipo.\\ \hline
+\end{tabularx}
+
+% ───────────────────────────── 6 ─────────────────────────────
+\section{Órdenes de producción y pedidos del MES}
+
+\subsection{Lotes}
+Una orden se expresa en \textbf{lotes enteros}. De referencia:
+
+\begin{tabularx}{\linewidth}{|L{45mm}|Y|Y|L{25mm}|}
+\hline\cab \encab{Producto} & \encab{Leche y queso} & \encab{Receta y tina de referencia} & \encab{Piezas}\\ \hline
+Q1 campesino 500 g & 4.500 L · 549 kg & RM-Q1-v3 · TQ-301 & 1.098\\ \hline
+Q2 doble crema 500 g & 3.000 L · 409,7 kg & RM-Q2-v1 · TQ-302 (supuestos por confirmar) & 819\\ \hline
+\end{tabularx}
+
+Un lote se completa con sus piezas \textbf{buenas}: una orden de 30 piezas se cumple con 30 buenas. Las rechazadas salen de
+la línea, no llegan al empaque y no cuentan; quedan anotadas como merma. Una orden que no sea un número entero de lotes se rechaza y se le sugieren al MES las cantidades válidas. Una orden
+con un tamaño de lote distinto se acepta con el aviso de \emph{lote de prueba}.
+
+\subsection{Cuando llega una orden}
+El SCADA la valida y contesta al MES: aceptada, aceptada con aviso, en cola o rechazada con sus motivos. Los avisos más
+comunes son: la inspección de la línea usa otro peso mínimo, la ventana de tiempo no alcanza, es un lote de prueba o
+reemplaza a la orden anterior. El ciclo ideal de una orden se aplica al empezar un turno, no a mitad de uno.
+
+\textbf{Cola.} Una orden marcada para la cola espera detrás de la orden en curso, por prioridad (1 es la más urgente) y
+por orden de llegada. Al cerrarse la vigente pasa la siguiente. La cola vive en la memoria del SCADA: si se reinicia, se
+pierde, y reenviar las órdenes lo decide una persona en el MES, después de comprobar que no se hayan producido ya.
+
+\textbf{Retirar o reemplazar.} Si el MES retira la orden en curso, o envía otra que la reemplaza, el SCADA registra la
+anterior como retirada o reemplazada, la archiva y avisa al MES. \textbf{La línea no se detiene por eso.}
+
+\subsection{La orden baja a los equipos}
+El SCADA envía a la línea el producto, el lote, la receta y el peso mínimo, y al robot el producto y el lote. Enviado
+\textbf{no} es aplicado: solo lo da por aplicado cuando el equipo lo demuestra en lo que hace.
+
+\begin{tabularx}{\linewidth}{|L{35mm}|Y|}
+\hline\cab \encab{En pantalla} & \encab{Significado}\\ \hline
+aplicada & El equipo está usando lo enviado.\\ \hline
+por comprobar & Todavía no hay con qué comprobarlo, por ejemplo con la línea parada.\\ \hline
+sin confirmar & El equipo no informa ese dato. No hay alarma.\\ \hline
+NO la aplica & El equipo hace otra cosa. Salta una alarma MEDIA: abra \boton{Qué hacer}.\\ \hline
+\end{tabularx}
+
+Antes de dar la alarma el SCADA deja un margen: 30 segundos en la línea y 20 en el robot. En un cambio de lote, unas
+pocas piezas ya pesadas pueden quedar contadas en un lote y marcadas con el anterior; para la trazabilidad vale el lote
+que trae cada pieza.
+
+\subsection{Orden cumplida}
+El sistema no arranca ni cierra órdenes por su cuenta: siempre decide el operador. Al completar las piezas buenas de todos los lotes aparece la franja con tres botones: \boton{Cerrar orden} (la envía cerrada al MES),
+\boton{Cerrar y parar línea} (además envía STOP) y \boton{Seguir} (la orden sigue abierta y lo que salga cuenta como
+excedente). Sin una decisión, la línea no se detiene sola.
+
+\subsection{Pedidos del MES}
+El MES puede \textbf{pedir} un paro de la línea o el cierre del turno. Nunca lo hace por su cuenta: aparece una franja con
+el motivo.
+
+\begin{tabularx}{\linewidth}{|L{45mm}|Y|}
+\hline\cab \encab{Pedido} & \encab{Respuesta}\\ \hline
+Paro de la línea & \boton{Aceptar y parar} envía STOP a los dos equipos; o \boton{Rechazar}.\\ \hline
+Cierre del turno & \boton{Cerrar turno ahora} (lo decide un supervisor si hay usuarios) o \boton{Rechazar}.\\ \hline
+\end{tabularx}
+
+Un pedido sin respuesta vence a los 5 minutos y el MES se entera. Que el operador acepte un paro no prueba que los equipos
+se hayan detenido: compruébelo en las tarjetas.
+
+\subsection{Paros programados}
+Sirven para que un paro planeado no cuente contra el OEE. Los declara el operador en la página Turno o los programa el MES.
+
+\begin{enumerate}
+\item Pulse \boton{Paro programado}.
+\item Escoja el tipo: lavado CIP, cambio de formato o producto, mantenimiento preventivo, descanso o alimentación, reunión de turno u otro paro planeado.
+\item Escriba la duración prevista, de 1 a 480 minutos, y el motivo (obligatorio en «otro»).
+\item Pulse \boton{Declarar paro}. \textbf{El SCADA no detiene la línea}: deténgala con STOP.
+\item Al terminar pulse \boton{Terminar paro programado}.
+\end{enumerate}
+
+No se puede declarar con un equipo en falla ni hacia atrás. Lo que pase del tiempo previsto vuelve a contar como paro; si
+la línea sigue parada con una orden esperando, a los 30 segundos salta una alarma MEDIA.
+
+% ───────────────────────────── 7 ─────────────────────────────
+\section{El turno y sus informes}
+
+\subsection{Duración del turno}
+El turno empieza al abrir el SCADA, al reiniciarlo con su botón o al cerrar el anterior. No debe pasar de \textbf{7 horas}:
+a las 6 h 30 min hay un aviso (BAJA) y a las 7 h una alarma ALTA. El SCADA no lo cierra solo.
+
+\subsection{Datos del turno}
+Con \boton{Datos del turno} se guardan el responsable y los trabajadores (separados por comas). Si faltan al cerrar, el
+informe queda marcado como provisional.
+
+\subsection{Cerrar el turno}
+\begin{aviso}
+Cerrar el turno es definitivo: publica el registro para el MES, envía el correo (si está configurado) y pone el OEE en
+cero. No se puede deshacer.
+\end{aviso}
+
+\begin{enumerate}
+\item En la página Turno, pulse \boton{Cerrar turno}. Si hay usuarios, lo hace un supervisor.
+\item Revise el responsable y los trabajadores.
+\item Escriba las observaciones del supervisor (hasta 800 caracteres): novedades, causas de los paros y pendientes.
+\item Pulse \boton{Cerrar turno} dentro de la ventana.
+\item En la tarjeta del OEE revise el último cierre y abra el \emph{informe} o el \emph{PDF}. Si el MES está conectado, dirá a qué hora lo recibió.
+\end{enumerate}
+
+\textbf{Si en ese momento no hay conexión con el broker}, el informe no se pierde: la bitácora dice que quedó
+\emph{pendiente de envío}, y se envía solo unos 20 segundos después de que vuelva la conexión. Lo mismo pasa con el cierre de
+una orden. Que se haya enviado no prueba que el MES lo recibió: para el turno, espere el acuse. Si el MES estaba apagado
+cuando volvió la conexión, descargue el informe desde el historial y compruébelo con el MES.
+
+\textbf{Dato guardado.} Al encender el SCADA o al recuperar la conexión, el broker puede entregar lo último que le llegó de
+un equipo, aunque ese equipo ya esté apagado. La tarjeta lo muestra como \emph{Sin señal · dato guardado}: no es un dato
+actual y no sirve para dar por cumplido un mando. Vuelve a lo normal con el primer dato en vivo.
+
+\boton{Reiniciar turno} es distinto: pone en cero el OEE, las pérdidas y la línea de tiempo \textbf{sin} generar informe ni
+avisar al MES. Se usa, por ejemplo, después de hacer pruebas.
+
+\subsection{El reporte de turno}
+Es un documento de tamaño A4 con el resumen, las observaciones, las pérdidas, los estados, las órdenes y sus lotes, el peso
+y su capacidad, las alarmas y sus fichas, la tendencia con turnos anteriores y los espacios para firmas.
+\captura[0.72\linewidth]{60_informe.png}{Comienzo de un reporte de turno generado con datos del simulador.}
+
+\begin{tabularx}{\linewidth}{|L{60mm}|Y|}
+\hline\cab \encab{Dirección (en este computador)} & \encab{Qué entrega}\\ \hline
+\url{http://localhost:1881/informe/turno} & El último reporte, con opciones de descarga e impresión.\\ \hline
+\tema{/informe/turno.pdf} & El reporte en PDF.\\ \hline
+\tema{/informe/historial} & La lista de turnos y órdenes archivados.\\ \hline
+\tema{/informe/turnos.csv} & El historial de turnos para Excel.\\ \hline
+\tema{/informe/turno.json} & El registro completo del turno.\\ \hline
+\tema{/informe/turno.b2mml.xml} & El desempeño del turno en formato B2MML.\\ \hline
+\end{tabularx}
+
+Para pedir un turno anterior se añade \tema{?id=} y su número. Los archivos quedan en la carpeta \texttt{informes/} del
+proyecto. \textbf{Haga copias de esa carpeta}: es el archivo de los turnos.
+
+\subsection{El correo}
+El reporte se envía por correo al cerrar el turno solo si existe el archivo \texttt{correo.local.json}.
+
+\begin{enumerate}
+\item Copie \texttt{correo.ejemplo.json} con el nombre \texttt{correo.local.json}.
+\item Complete el servidor, la cuenta que envía y los destinatarios. Con Gmail se usa una \emph{contraseña de aplicación}, nunca la contraseña normal.
+\item Vuelva a abrir el SCADA. La bitácora dice si el correo salió o por qué no.
+\end{enumerate}
+
+\begin{aviso}[Dato reservado]
+\texttt{correo.local.json} contiene una contraseña. No se comparte, no se envía y no se sube a ningún repositorio. Lo mismo
+vale para \texttt{node-red/flows\_cred.json}, \texttt{mqtt.local.json}, \texttt{usuarios.local.json} y \texttt{editor.local.json}.
+\end{aviso}
+
+% ───────────────────────────── 8 ─────────────────────────────
+\section{Alarmas}
+
+\subsection{Prioridades}
+\begin{tabularx}{\linewidth}{|L{25mm}|Y|Y|}
+\hline\cab \encab{Prioridad} & \encab{Cuándo se usa} & \encab{Sonido}\\ \hline
+ALTA & Se pierde un equipo, el enlace o el control, o se pasa el límite del turno. Responder de inmediato. & Dos tonos cada 2,5 s\\ \hline
+MEDIA & La producción se está afectando. Responder en los primeros minutos. & Cada 6 s\\ \hline
+BAJA & Aviso con margen. & Una vez\\ \hline
+\end{tabularx}
+
+\subsection{Qué hacer cuando suena}
+\begin{enumerate}
+\item Lea la franja: prioridad, sistema, mensaje y desde cuándo.
+\item Pulse \boton{Qué hacer} para ver la ficha: cuándo responder, pasos, causa probable y qué pasa si no se atiende. Ver la ficha no reconoce la alarma.
+\item Pulse \boton{Reconocer} para dejar constancia de que la vio. \textbf{Cada alarma se reconoce por separado:} en la franja se reconoce solo la que se está leyendo, y después aparece la siguiente; en la página de alarmas, cada fila tiene su botón. La alarma sigue activa hasta que la causa desaparece.
+\item Atienda la causa.
+\end{enumerate}
+
+\boton{Silenciar} calla el sonido de las alarmas actuales sin reconocerlas; una alarma nueva, o una que sube de prioridad,
+vuelve a sonar.
+
+\subsection{Suprimir una alarma}
+Calla por un rato una alarma que ya se conoce. \textbf{Suprimir no arregla la causa.}
+
+\begin{itemize}
+\item Solo las MEDIA y BAJA. Las ALTA no se suprimen, y una suprimida que sube a ALTA vuelve sola.
+\item Duración de 5, 15, 30 o 60 minutos. No se alarga: al vencer, si la causa sigue, vuelve a sonar.
+\item Pide un motivo (se repite o es falsa, causa conocida y en atención, mantenimiento, prueba o ajuste, u otro, que hay que explicar) y el nombre de quien la suprime. Con usuarios creados, la suprime un supervisor.
+\item Sigue a la vista en la página de alarmas y queda en la bitácora, el informe y el registro del MES. \boton{Restituir} la devuelve antes.
+\end{itemize}
+
+\subsection{Los indicadores de alarmas}
+Miden si las alarmas del turno están dentro de lo que una persona puede atender. Las referencias vienen de ISA-18.2 y
+EEMUA 191; la norma las plantea para periodos de 30 días o más, y aquí se calculan por turno.
+
+\begin{tabularx}{\linewidth}{|L{40mm}|Y|L{38mm}|}
+\hline\cab \encab{Indicador} & \encab{Cómo se calcula} & \encab{Referencia}\\ \hline
+Promedio en 10 min & Alarmas anunciadas por periodo de 10 minutos & hasta 1; máximo 2\\ \hline
+Pico en 10 min & La peor ventana de 10 minutos & hasta 10\\ \hline
+Tiempo en avalancha & Periodos con más de 10 alarmas & menos del 1 \%\\ \hline
+Repetitivas & La misma alarma 3 veces o más en 60 s & 0\\ \hline
+Fugaces & Se normalizan en menos de 5 s & ---\\ \hline
+Obsoletas & Activas más de 1 hora & menos de 5\\ \hline
+Reparto por prioridad & Sobre las anunciadas & 5 \% alta, 15 \% media, 80 \% baja\\ \hline
+\end{tabularx}
+
+En este SCADA casi todas las alarmas son de pérdida de equipo o de enlace, por eso el reparto sale muy distinto de esa
+referencia. Con menos de 30 minutos de turno las tasas solo orientan.
+
+% ───────────────────────────── 9 ─────────────────────────────
+\section{Rutina del operador}
+
+\subsection{Al recibir el turno}
+\begin{enumerate}
+\item Confirme que el turno anterior quedó cerrado y revise sus observaciones.
+\item Revise la barra: conexión, enlaces y alarmas.
+\item Registre los datos del turno y active el sonido.
+\item Revise la orden en curso y la cola.
+\end{enumerate}
+
+\subsection{Durante el turno}
+\begin{itemize}
+\item Atienda las alarmas por prioridad.
+\item Si la línea va lenta o se detiene, mire la línea de tiempo (cuándo y qué equipo) y las pérdidas (por qué).
+\item En Calidad, vigile los rechazos por causa, el Cpk y el peso en el tiempo.
+\item Declare los paros planeados antes de detener la línea.
+\item Compruebe que los equipos aplican la orden.
+\end{itemize}
+
+\subsection{Al entregar el turno}
+Cierre el turno con sus observaciones (sección 7), revise el reporte e informe al siguiente turno de las alarmas activas,
+las supresiones y la orden pendiente.
+
+% ───────────────────────────── 10 ─────────────────────────────
+\section{Accesos y seguridad informática}
+
+\subsection{Usuarios del panel}
+Sin ningún usuario creado, el panel no pide sesión. Al crear el primero (siempre supervisor), aparece la celda
+\boton{Entrar}.
+
+\begin{enumerate}
+\item Doble clic en \texttt{Usuarios del SCADA.cmd}.
+\item Opción 1 para crear un usuario o cambiar su contraseña; opción 2 para quitarlo; opción 4 para salir.
+\item Escriba un usuario corto, el nombre y apellido (es el que queda en la bitácora y el informe), el rol y la contraseña. No se ve al escribirla y no se guarda tal cual.
+\end{enumerate}
+
+\begin{tabularx}{\linewidth}{|Y|Y|Y|}
+\hline\cab \encab{Sin sesión} & \encab{Operador} & \encab{Supervisor, además}\\ \hline
+Ver todo; STOP de la línea y del robot; parar la línea; silenciar. &
+START y arrancar la línea; reconocer alarmas y quitar supresiones; paros programados; datos del turno; decidir sobre órdenes y paros del MES; rechazar pedidos del MES; rechazo de prueba. &
+Cerrar y reiniciar el turno; suprimir alarmas; acoplar o separar la línea.\\ \hline
+\end{tabularx}
+
+\textbf{Lo que detiene o evita un movimiento nunca pide sesión.} La sesión es de esa pestaña del navegador y se cierra al
+recargar, al reiniciar el SCADA o tras 30 minutos sin uso. Cinco contraseñas equivocadas bloquean ese usuario 60 segundos.
+Si alguien olvida la suya, se vuelve a crear el mismo usuario.
+
+\subsection{Contraseña del editor}
+Quien entra al editor puede cambiar el programa y enviar órdenes a los equipos. Con la opción 3 de
+\texttt{Usuarios del SCADA.cmd} se le pone contraseña (usuario \texttt{admin}); hay que volver a abrir el SCADA. El editor y
+el panel solo responden en el propio computador.
+
+\subsection{Claves del broker}
+Mientras no se activen, el broker acepta a cualquiera que esté en la red. Activarlas crea un usuario por equipo con
+permisos por mensaje.
+
+\begin{aviso}
+Este procedimiento \textbf{cambia la configuración de Mosquitto y del firewall de Windows} y pide permiso de
+administrador. Lo ejecuta el responsable del equipo. No se ha ejecutado todavía sobre el broker real de este
+computador; se probó en una simulación.
+\end{aviso}
+
+Primero se mira el estado, que no cambia nada:
+\begin{verbatim}
+powershell -ExecutionPolicy Bypass -File scripts\asegurar_broker.ps1 -Estado
+\end{verbatim}
+Para activar:
+\begin{verbatim}
+powershell -ExecutionPolicy Bypass -File scripts\asegurar_broker.ps1 -Activar
+\end{verbatim}
+Para volver a como estaba:
+\begin{verbatim}
+powershell -ExecutionPolicy Bypass -File scripts\asegurar_broker.ps1 -Desactivar
+\end{verbatim}
+
+Después se vuelve a abrir el SCADA y cada equipo pone \textbf{solo su} usuario y clave en la pestaña \emph{Security} de su
+conexión. El broker descarta en silencio lo que no está permitido. Conviene hacer primero la prueba sin claves, para no
+confundir un problema de red con uno de permisos. No hay cifrado: no use este computador como broker en redes ajenas.
+
+% ───────────────────────────── 11 ─────────────────────────────
+\section{Solución de problemas}
+
+\begin{longtable}{|L{46mm}|L{50mm}|L{60mm}|}
+\hline\cab \encab{Qué se ve} & \encab{Causa probable} & \encab{Qué hacer}\\ \hline
+\endhead
+El panel no abre & El SCADA no está encendido, o se cerró la ventana «SCADA P3» & Abrir \texttt{Iniciar SCADA.cmd} y esperar. Revisar la ventana minimizada.\\ \hline
+Al iniciar, error de Mosquitto & El servicio está detenido o no instalado & Iniciar el servicio como administrador.\\ \hline
+Al iniciar, «el puerto 1881 lo usa otro programa» & Otro programa ocupa el puerto & Cerrar ese programa. El SCADA no lo detiene por su cuenta.\\ \hline
+\boton{MQTT} sin conexión & Broker detenido o claves cambiadas & Reiniciar el SCADA y revisar el servicio. Si hay que parar la línea, hacerlo en el equipo.\\ \hline
+La línea o el robot no aparecen & Otra red, dirección equivocada o broker distinto & Comprobar la red con \texttt{Test-NetConnection} (sección 12). Revisar la dirección en su conexión.\\ \hline
+Un equipo conecta y se desconecta sin parar & Dos equipos con el mismo identificador de cliente & Dejar vacío el \emph{Client ID} de su conexión.\\ \hline
+«Sin señal» a ratos & Publica con más de 15 s de intervalo & Que publique su estado cada 1 o 2 s aunque nada cambie.\\ \hline
+START o STOP sin respuesta, pero el equipo se movió & No publica su estado después de moverse & Que el estado se lea del equipo y se publique al cambiar.\\ \hline
+START sin respuesta y no se movió & No está escuchando la orden, está en modo manual o en falla & Revisar su suscripción y el equipo.\\ \hline
+START del robot bloqueado & Línea acoplada y la línea NX detenida & Arrancar primero la línea.\\ \hline
+El robot recibe STOP sin que nadie lo pulse & Línea acoplada: la línea se detuvo o falló & Es lo esperado. Revisar la línea.\\ \hline
+El robot no hace nada con la señal de arranque & Está detenido o no escucha \texttt{integramotion5/robot/start} & Arrancarlo y revisar su suscripción.\\ \hline
+No hay sonido & Falta el clic en la celda \boton{Sonido} o el volumen & Tocar la celda y subir el volumen. Revisar que no esté silenciado.\\ \hline
+Aviso de que «hay que iniciar sesión» o «hace falta un supervisor» & Falta iniciar sesión o el rol no alcanza & Entrar con el rol necesario.\\ \hline
+No se generó el PDF & No se encontró Edge o Chrome, o falló al crearlo & El reporte queda en la página de informe; revisar la bitácora.\\ \hline
+El correo no llegó & Sin \texttt{correo.local.json}, datos errados o sin internet & Leer el motivo en la bitácora y revisar el archivo sin compartirlo.\\ \hline
+El MES no confirma que recibió & MES cerrado, sin conexión o sin acusar & El registro queda archivado en \texttt{informes/}.\\ \hline
+Aparece «Modo ENSAYO» & Un equipo envía datos inventados para probar la conexión & Apagar el ensayo y reiniciar el turno antes de producir.\\ \hline
+La pantalla no cambia tras modificar el programa & El programa solo se lee al arrancar & Volver a abrir el SCADA.\\ \hline
+\end{longtable}
+
+% ───────────────────────────── 12 ─────────────────────────────
+\section{Conectar y probar la línea y el robot}
+
+\subsection{La red}
+La dirección del computador del SCADA cambia con cada red. El monitor de prueba la muestra. Desde cada equipo, en
+PowerShell, con esa dirección:
+\begin{verbatim}
+Test-NetConnection 192.168.x.x -Port 1883
+\end{verbatim}
+Debe responder \texttt{TcpTestSucceeded : True}. Si no, revise que los tres estén en la misma red, que la dirección esté
+bien escrita y que el firewall del computador del SCADA permita el puerto 1883; algunas redes no dejan que los equipos se
+vean entre sí.
+
+\subsection{Lo que envía y recibe la línea (P1)}
+\begin{tabularx}{\linewidth}{|L{62mm}|L{20mm}|Y|}
+\hline\cab \encab{Mensaje} & \encab{Sentido} & \encab{Contenido}\\ \hline
+\tema{integramotion5/linea/estado} & Envía & Estado del PLC, cada 5 s o menos. \texttt{Auto} indica en marcha.\\ \hline
+\tema{integramotion5/linea/inspeccion} & Envía & Una pieza por mensaje: pieza, peso, mínimo, resultado, causa y, si se configura, lote.\\ \hline
+\tema{integramotion5/robot/start} & Envía & Inicio de un ciclo de carga.\\ \hline
+\tema{integramotion5/linea/cmd} & Recibe & \texttt{start}, \texttt{stop} o \texttt{reject} (prueba).\\ \hline
+\tema{apm/nx/config} & Recibe & Orden, lote, producto, receta y peso mínimo (opcional; ver \texttt{p1/LEEME\_P1.md}).\\ \hline
+\end{tabularx}
+
+\subsection{Lo que envía y recibe el robot (P2)}
+\begin{tabularx}{\linewidth}{|L{62mm}|L{20mm}|Y|}
+\hline\cab \encab{Mensaje} & \encab{Sentido} & \encab{Contenido}\\ \hline
+\tema{apm/abb/estado} & Envía & \texttt{EN\_MARCHA}, \texttt{DETENIDO} o \texttt{FALLA}, leído del controlador.\\ \hline
+\tema{apm/abb/tag/programa} & Envía & Programa del robot en ejecución.\\ \hline
+\tema{apm/abb/tag/piezas_cargadas} & Envía & Contador de piezas cargadas.\\ \hline
+\tema{apm/abb/tag/tomas_fallidas} & Envía & Contador de tomas fallidas (también \tema{pieza_tomada} y \tema{cavidad_llena}).\\ \hline
+\tema{integramotion5/robot/done} & Envía & Pieza cargada, con su número y si salió bien.\\ \hline
+\tema{apm/abb/cmd} & Recibe & \texttt{START} o \texttt{STOP}. Nunca se guarda en el broker.\\ \hline
+\tema{integramotion5/robot/start} & Recibe & Cargar la pieza indicada.\\ \hline
+\tema{apm/abb/config} & Recibe & Producto y lote de la orden.\\ \hline
+\tema{apm/abb/tag/producto_aplicado} & Envía & Producto que usa el robot, leído del controlador (opcional).\\ \hline
+\end{tabularx}
+
+Hay un flujo de ejemplo para el robot en \texttt{p2/} con sus instrucciones (\texttt{LEEME\_P2.md}). Cada equipo debe publicar
+su estado cada 1 o 2 segundos aunque nada cambie, y el estado debe salir del equipo, no copiarse de la orden recibida.
+
+\subsection{Prueba de integración}
+Siga \texttt{docs/Guion\_prueba\_P1\_P2.md} con el monitor abierto. En resumen:
+\begin{enumerate}
+\item Abra el SCADA en modo real y el monitor.
+\item Conecte la línea: compruebe que sus datos cambian y que START y STOP la mueven y la detienen.
+\item Apague \boton{Línea acoplada} y pruebe el robot igual.
+\item Compruebe que, al detener un equipo desde su propio sistema, el SCADA lo muestra detenido.
+\item Encienda el acople: arranque la línea completa y compruebe el paro conjunto y la respuesta del robot a cada pieza.
+\item Desconecte la red de un equipo y compruebe el aviso de «sin señal» y su recuperación.
+\item Revise que el monitor marque cumplidos los seis puntos que pide la entrega.
+\end{enumerate}
+
+\subsection{La interfaz con el MES}
+\begin{tabularx}{\linewidth}{|L{50mm}|L{22mm}|Y|}
+\hline\cab \encab{Mensaje} & \encab{Sentido} & \encab{Para qué}\\ \hline
+\tema{apm/mes/orden} & Del MES & Orden de producción; un mensaje vacío retira la que está en curso.\\ \hline
+\tema{apm/mes/orden/estado} & Al MES & Respuesta y cambios de estado de cada orden.\\ \hline
+\tema{apm/mes/orden/cola} & Al MES & Orden en curso y órdenes en espera.\\ \hline
+\tema{apm/mes/orden/cierre} & Al MES & Registro de cada orden cerrada, retirada o reemplazada.\\ \hline
+\tema{apm/mes/solicitud} y \tema{/resp} & Ambos & Pedidos de paro o cierre de turno y su respuesta.\\ \hline
+\tema{apm/mes/paro} y \tema{/estado} & Ambos & Paros programados.\\ \hline
+\tema{apm/mes/turno} y \tema{/ack} & Ambos & Registro del turno y acuse de recibo.\\ \hline
+\tema{apm/mes/b2mml/desempeno} y \tema{programa} & Ambos & Lo mismo en B2MML. No se ha validado contra los esquemas oficiales.\\ \hline
+\end{tabularx}
+
+El detalle de cada mensaje está en \texttt{docs/Contrato\_Topicos\_v0.md}. \textbf{El MES pide; en la línea decide el operador.}
+
+% ───────────────────────────── 13 ─────────────────────────────
+\section{Practicar con el simulador}
+\texttt{Practicar con simulador.cmd} abre el SCADA con una línea y un robot imitados y añade la pestaña \boton{Simulador}.
+Sirve para capacitar sin equipos.
+
+\captura{50_simulador.png}{Pestaña del simulador. No existe en modo real.}
+
+\begin{itemize}
+\item \textbf{Empezar la jornada:} llegan órdenes cortas sin parar y cada cierto tiempo pasa algo (atasco, falla, paro pedido, peso a la baja, orden con error, entre otros).
+\item \textbf{Operador simulado:} si está encendido maneja la planta; si está apagado, el operador es usted. Nunca cierra el turno.
+\item Cada suceso también se provoca con su botón, y la pantalla explica qué debe verse.
+\end{itemize}
+
+\begin{aviso}
+\boton{El MES pide cerrar turno} y \boton{Cerrar turno} envían un correo real si el correo está configurado, aunque los
+datos sean inventados. El simulador usa el mismo broker que el modo real: no lo use con los equipos conectados. Para
+volver, abra \texttt{Iniciar SCADA.cmd}.
+\end{aviso}
+
+En modo simulador un MES imitado confirma la recepción de cada turno a los 1,5 segundos: ahí «MES recibió» no significa
+que haya respondido el MES real.
+
+% ───────────────────────────── 14 ─────────────────────────────
+\section{Mantenimiento del sistema}
+
+\subsection{Copias de respaldo}
+Respalde la carpeta del proyecto completa, y con más frecuencia \texttt{informes/}. Los archivos con contraseñas se guardan
+aparte y de forma privada.
+
+\subsection{Cambiar el programa}
+El flujo se genera desde la carpeta \texttt{tools/} (funciones y pantallas). Lo que se edite directamente en el editor se
+pierde la próxima vez que se genere. Después de un cambio:
+\begin{verbatim}
+node tools\generar_flujo.js
+\end{verbatim}
+\begin{verbatim}
+node pruebas\arnes.js
+\end{verbatim}
+Las demás pruebas son \texttt{pruebas\textbackslash p1.js}, \texttt{p2.js}, \texttt{monitor.js} y \texttt{editor.js}. Todas deben
+terminar sin fallos. Los cambios se aplican al volver a abrir el SCADA. Si cambian las fichas de alarmas, el anexo de este
+manual se regenera con \texttt{node docs/manual/generar\_fichas.js}.
+
+\subsection{El botón de limpieza del editor}
+\boton{Limpiar retenidos del simulador} (pestaña 00 del editor) borra del broker lo que dejó el simulador. Con una orden en
+curso o en cola no borra lo relacionado con órdenes. Normalmente no hace falta: \texttt{Iniciar SCADA.cmd} ya limpia al
+volver del simulador.
+
+\subsection{Preparar el archivo para entregar}
+\begin{verbatim}
+node scripts\preparar_entrega.js
+\end{verbatim}
+Deja en la carpeta \texttt{entrega/} el programa sin el simulador y comprueba que no lleve correos, claves ni rutas de este
+computador. Hay que repetirlo después de cualquier cambio.
+
+% ───────────────────────────── 15 ─────────────────────────────
+\section{Límites conocidos y pendientes}
+\begin{tabularx}{\linewidth}{|Y|Y|}
+\hline\cab \encab{Límite o pendiente} & \encab{Qué implica}\\ \hline
+Sin prueba con la línea, el PLC, el robot ni sus programas reales. & Los tiempos y el comportamiento descritos se han visto con pruebas automáticas y con el simulador.\\ \hline
+La interfaz con el MES no se ha probado en vivo con equipos conectados. & Antes de producir, probarla en una práctica.\\ \hline
+La línea y el robot todavía deben configurar lo opcional para aplicar la orden. & Mientras tanto se verá «sin confirmar».\\ \hline
+Las fichas de las alarmas son una propuesta del equipo. & Debe validarlas el personal de operación y mantenimiento.\\ \hline
+Las claves del broker no están activadas y no hay cifrado. & Usar solo en una red propia.\\ \hline
+El B2MML del SCADA no se validó contra los esquemas oficiales. & Para el MES, el registro principal es el JSON.\\ \hline
+La cola y el turno viven en memoria. & Un reinicio los borra.\\ \hline
+El broker vive en este computador. & Es un punto único de falla.\\ \hline
+\end{tabularx}
+
+% ───────────────────────────── anexos ─────────────────────────────
+\appendix
+\section{Fichas de las alarmas}
+Estas son las fichas que muestra el botón \boton{Qué hacer}. Se generan desde la configuración del SCADA. Los mensajes
+reales añaden el nombre del equipo y, a veces, tiempos o valores.
+
+\input{fichas_alarmas.tex}
+
+\section{Umbrales y tiempos}
+\begin{longtable}{|L{104mm}|L{56mm}|}
+\hline\cab \encab{Parámetro} & \encab{Valor}\\ \hline
+\endhead
+Plazo para que START o STOP se confirme & 5 s\\ \hline
+Silencio a partir del cual un equipo queda «sin señal» & 15 s\\ \hline
+En marcha sin datos nuevos (alarma) & 15 s\\ \hline
+Pieza esperando en la zona de toma, con la línea en marcha (alarma) & 15 s\\ \hline
+Arranque de la línea completa & hasta 20 s\\ \hline
+Robot en marcha sin la línea antes del STOP (acople) & 5 s\\ \hline
+Pedido del MES sin respuesta & vence a los 5 min\\ \hline
+Margen antes de juzgar si se aplica la orden: línea y robot & 30 s y 20 s\\ \hline
+Paro programado vencido con la línea parada (alarma) & 30 s después\\ \hline
+Duración de un paro programado & de 1 a 480 min\\ \hline
+Límite del turno y aviso previo & 7 h y 30 min antes\\ \hline
+Peso mínimo de fábrica (una orden puede traer otro, de 300 a 800 g) & 495 g\\ \hline
+Ciclo ideal y ciclo de carga a mano & 6,0 s y 9,4 s\\ \hline
+Cierre de sesión por inactividad & 30 min\\ \hline
+Intentos fallidos antes del bloqueo y su duración & 5 intentos y 60 s\\ \hline
+\end{longtable}
+
+\section{Fórmulas}
+\begin{align*}
+\text{Disponibilidad} &= \frac{\text{tiempo con banda y robot en marcha}}{\text{tiempo base}}\\[4pt]
+\text{Rendimiento} &= \frac{\text{piezas procesadas} \times \text{ciclo ideal}}{\text{tiempo en marcha}} \quad (\text{máximo } 100\,\%)\\[4pt]
+\text{Calidad} &= \frac{\text{conformes}}{\text{conformes} + \text{rechazadas}}\\[4pt]
+\text{OEE} &= \text{Disponibilidad} \times \text{Rendimiento} \times \text{Calidad}\\[4pt]
+\text{Cpk (inferior)} &= \frac{\text{peso medio} - \text{peso mínimo}}{3 \times \text{desviación estándar}}
+\end{align*}
+
+\textbf{Tiempo base.} Si el MES ha enviado órdenes, es el tiempo programado: con una orden vigente, sin cumplir y ya en
+su hora, más todo el tiempo con la línea en marcha. Si no ha enviado ninguna desde que abrió el SCADA, es el turno
+completo. Los paros programados no cuentan. Sin tiempo base, el OEE queda vacío, no en cero.
+
+\textbf{Calidad sin inspección.} Si la línea no publica sus contadores de inspección, la calidad se calcula como piezas
+cargadas sobre cargadas más tomas fallidas del robot. Con inspección, una toma fallida resta tiempo (rendimiento), no
+calidad.
+
+\newpage
+\section{Lista de comprobación}
+\begin{tabularx}{\linewidth}{|Y|L{14mm}|}
+\hline\cab \encab{Antes de operar o de una demostración} & \encab{Listo}\\ \hline
+Los tres computadores en la misma red y conectados a la corriente & \\ \hline
+\texttt{Iniciar SCADA.cmd} abierto antes de conectar los equipos; el panel no muestra la pestaña Simulador & \\ \hline
+Sonido activado y volumen alto & \\ \hline
+Sesión iniciada, si hay usuarios & \\ \hline
+Línea y robot en línea, con sus datos cambiando & \\ \hline
+START y STOP confirmados en los dos, mirando los equipos & \\ \hline
+Controles independientes mostrados con el acople apagado; después, acople encendido & \\ \hline
+Turno reiniciado después de las pruebas y sin alarmas de ensayo & \\ \hline
+Datos del turno registrados & \\ \hline
+\end{tabularx}
+
+% pantallas a página completa, en horizontal, para poder leer sus textos
+\newcommand{\ampliada}[2]{\noindent\textbf{\color{marino}#2}\par\smallskip
+ {\color{gris}\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\dimexpr\linewidth-1pt]{img/#1}}}\par}
+\begin{landscape}
+\section{Pantallas ampliadas}\label{anexo:pantallas}
+Capturas tomadas con el simulador. Los datos son inventados.
+
+\medskip
+\ampliada{11_operacion.png}{Operación}
+\newpage
+\ampliada{20_turno.png}{Turno}
+\newpage
+\ampliada{30_calidad.png}{Calidad}
+\newpage
+\ampliada{40_alarmas.png}{Alarmas}
+\end{landscape}
+
+\end{document}

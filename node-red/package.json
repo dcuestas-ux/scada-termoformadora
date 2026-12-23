@@ -1,0 +1,10 @@
+{
+  "name": "apm-scada-portatil3",
+  "description": "APM 2026-2 · Reto de Comunicaciones Industriales · Portátil 3 (SCADA)",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@flowfuse/node-red-dashboard": "^1.30.2",
+    "node-red-node-email": "^5.2.5"
+  }
+}

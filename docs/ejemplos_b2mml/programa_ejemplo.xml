@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Programa del MES para la línea E16 (ejemplo). Se publica en apm/mes/b2mml/programa, QoS 1, SIN retener. -->
+<OperationsSchedule xmlns="http://www.mesa.org/xml/B2MML">
+  <ID>PROG-E16-20261130</ID>
+  <OperationsType>Production</OperationsType>
+
+  <OperationsRequest>
+    <ID>OP-20261130-Q1</ID>
+    <StartTime>2026-11-30T10:25:00-05:00</StartTime>
+    <EndTime>2026-11-30T12:45:00-05:00</EndTime>
+    <Priority>1</Priority>
+    <SegmentRequirement>
+      <ID>SR-1</ID>
+      <ProcessSegmentID>EMPAQUE-E16</ProcessSegmentID>
+      <OperationsDefinitionID>EMPAQUE-CAMPESINO</OperationsDefinitionID>
+      <OperationsSegmentID>CARGA-TERMOFORMADORA</OperationsSegmentID>
+      <SegmentParameter><ID>CicloIdeal_s</ID><Value><ValueString>6.0</ValueString></Value></SegmentParameter>
+      <SegmentParameter><ID>PesoMinimo_g</ID><Value><ValueString>495</ValueString></Value></SegmentParameter>
+      <SegmentParameter><ID>PesoObjetivo_g</ID><Value><ValueString>505</ValueString></Value></SegmentParameter>
+      <SegmentParameter><ID>Producto</ID><Value><ValueString>Q1 campesino 500 g</ValueString></Value></SegmentParameter>
+      <SegmentParameter><ID>Receta</ID><Value><ValueString>RM-Q1-v3</ValueString></Value></SegmentParameter>
+      <SegmentParameter><ID>Tina</ID><Value><ValueString>TQ-301</ValueString></Value></SegmentParameter>
+      <EquipmentRequirement><ID>LINEA</ID><EquipmentID>E16</EquipmentID></EquipmentRequirement>
+      <MaterialRequirement>
+        <ID>MR-1</ID>
+        <MaterialDefinitionID>Q1</MaterialDefinitionID>
+        <MaterialLotID>B-Q1-20261130-01</MaterialLotID>
+        <MaterialUse>Produced</MaterialUse>
+        <Quantity><QuantityString>1098</QuantityString><DataType>integer</DataType><UnitOfMeasure>pieza</UnitOfMeasure></Quantity>
+      </MaterialRequirement>
+    </SegmentRequirement>
+  </OperationsRequest>
+
+  <OperationsRequest>
+    <ID>OP-20261130-Q2</ID>
+    <Priority>2</Priority>
+    <SegmentRequirement>
+      <ID>SR-2</ID>
+      <ProcessSegmentID>EMPAQUE-E16</ProcessSegmentID>
+      <OperationsDefinitionID>EMPAQUE-CAMPESINO</OperationsDefinitionID>
+      <OperationsSegmentID>CARGA-TERMOFORMADORA</OperationsSegmentID>
+      <EquipmentRequirement><ID>LINEA</ID><EquipmentID>E16</EquipmentID></EquipmentRequirement>
+      <MaterialRequirement>
+        <ID>MR-2</ID>
+        <MaterialDefinitionID>Q2</MaterialDefinitionID>
+        <MaterialLotID>B-Q2-20261130-01</MaterialLotID>
+        <MaterialUse>Produced</MaterialUse>
+        <Quantity><QuantityString>819</QuantityString><DataType>integer</DataType><UnitOfMeasure>pieza</UnitOfMeasure></Quantity>
+      </MaterialRequirement>
+    </SegmentRequirement>
+  </OperationsRequest>
+</OperationsSchedule>

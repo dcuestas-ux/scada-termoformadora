@@ -1,0 +1,17 @@
+name: pruebas
+
+on: [push, pull_request]
+
+jobs:
+  pruebas:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node tools/generar_flujo.js
+      - run: node pruebas/arnes.js
+      - run: node pruebas/p2.js
+      - run: node pruebas/monitor.js
+      - run: node pruebas/editor.js

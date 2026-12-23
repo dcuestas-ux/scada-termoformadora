@@ -1,0 +1,61 @@
+% ARCHIVO GENERADO por generar_fichas.js. No editar a mano.
+\ficha{ALTA}{Sin conexión con el broker MQTT}{De inmediato. Se pierden la supervisión y el mando de toda la línea.}
+{\item Si hay que parar, hacerlo en el equipo: el STOP del panel no va a llegar. \item Cerrar y volver a abrir el SCADA. \item Si sigue, revisar el servicio Mosquitto en Windows.}
+{\item El servidor de mensajes (Mosquitto) de este computador se detuvo. \item Se cambiaron sus claves o su configuración.}
+{No llegan datos ni salen órdenes: los equipos pueden seguir en marcha sin supervisión desde el panel.}
+\ficha{ALTA}{Equipo desconectado (sin señal)}{De inmediato. Se pierde un equipo: no se ve ni se puede mandar.}
+{\item Confirmar en el sitio el estado de el equipo. \item Revisar que esté encendido y en la misma red. \item Revisar que apunte a la dirección actual de este computador (cambia al cambiar de red).}
+{\item El equipo se apagó o se cerró su programa. \item Se cayó la red entre ese equipo y este computador.}
+{No se sabe en qué estado está ni si recibe órdenes. El tiempo cuenta como paro en el OEE.}
+\ficha{ALTA}{Sin señal: sigue conectado al broker pero no envía datos}{De inmediato. Se pierde un equipo: lo que se ve de él está viejo.}
+{\item Confirmar en el sitio el estado de el equipo. \item Revisar el programa que envía sus datos y su conexión con el controlador.}
+{\item El programa que lee el equipo se detuvo o perdió contacto con el controlador.}
+{El equipo aparece conectado, pero no se sabe lo que está haciendo. El tiempo cuenta como paro en el OEE.}
+\ficha{ALTA}{Sin señal: no llegan datos}{De inmediato. Falta un equipo: no hay nada que supervisar de él.}
+{\item Si el SCADA o el equipo acaban de abrirse, esperar un momento. \item Revisar que esté encendido, en la misma red y con la dirección y la clave correctas.}
+{\item El equipo todavía no se ha conectado. \item Apunta a otra dirección o usa otra clave.}
+{No se puede supervisar ni mandar ese equipo.}
+\ficha{ALTA}{El sistema reporta FALLA (línea NX)}{De inmediato. Un equipo está en falla y la línea no produce.}
+{\item Ir al equipo e identificar la causa en el controlador. \item Corregirla y rearmar en el equipo. \item Después arrancar de nuevo.}
+{\item El controlador de la línea detuvo la banda o una estación por una condición de falla.}
+{La línea no produce y el tiempo cuenta como paro.}
+\ficha{ALTA}{El sistema reporta FALLA (robot ABB)}{De inmediato. Un equipo está en falla y la línea no produce.}
+{\item Ir a la celda e identificar la causa en el robot. \item Si fue la seguridad, rearmar en la celda con su procedimiento: el panel no la reemplaza. \item Después arrancar de nuevo.}
+{\item El robot se detuvo por un error o por la seguridad de la celda (puerta, paro de emergencia o zona).}
+{La línea no produce y el tiempo cuenta como paro.}
+\ficha{ALTA}{START o STOP sin respuesta observable}{De inmediato. No se sabe si el equipo hizo lo que se le pidió.}
+{\item Mirar en el sitio el estado real. Si era un STOP y sigue en marcha, pararlo en el equipo. \item Ver si además hay una alarma de falla o sin señal. \item Repetir la orden solo cuando se sepa por qué no respondió.}
+{\item El equipo recibió la orden y no pudo cumplirla (falla, modo manual o seguridad activa). \item La orden no llegó: el equipo no está escuchando.}
+{No se puede dar por hecho que arrancó o que paró.}
+\ficha{ALTA}{El turno pasó el límite de 7 h}{De inmediato. Se incumple el límite de duración del turno.}
+{\item Cerrar el turno y hacer el relevo (con inicio de sesión, lo cierra el supervisor).}
+{\item El turno sigue abierto después de 7 h.}
+{Se supera el tiempo máximo del turno y queda escrito en el informe.}
+\ficha{MEDIA}{No está aplicando la orden (línea NX)}{En los primeros minutos. Se puede estar empacando fuera de lo que pide la orden.}
+{\item Revisar en la línea qué límite y qué lote está usando. \item Corregirlo allí o hacer que tome los datos que envía el SCADA. \item Avisar a Calidad si ya salieron piezas con el dato equivocado.}
+{\item La línea no recibió los datos de la orden o no los está usando. \item Tiene un límite o un lote fijos en su propio programa.}
+{Pueden salir piezas con otro peso mínimo, con otro lote o como otro producto: la trazabilidad y la calidad quedan en duda.}
+\ficha{MEDIA}{No está aplicando la orden (robot ABB)}{En los primeros minutos. Se puede estar empacando fuera de lo que pide la orden.}
+{\item Revisar en el robot qué programa está cargado. \item Cambiarlo antes de seguir produciendo. \item Avisar a Calidad si ya cargó piezas de la orden.}
+{\item El robot sigue con el programa del producto anterior.}
+{Pueden salir piezas con otro peso mínimo, con otro lote o como otro producto: la trazabilidad y la calidad quedan en duda.}
+\ficha{MEDIA}{Pieza esperando al robot en la zona de toma (más de 15 s con la línea en marcha)}{En los primeros minutos. Se está perdiendo producción.}
+{\item Revisar que el robot esté en marcha. \item Revisar la pieza y el sensor de la zona de toma. \item Si el robot no puede seguir, detener la banda.}
+{\item El robot está detenido o va lento. \item El robot no detecta la pieza en la zona de toma.}
+{Las piezas se acumulan en la banda.}
+\ficha{MEDIA}{En marcha pero sin datos nuevos}{En los primeros minutos. Las cifras en pantalla pueden estar viejas.}
+{\item No confiar en los valores: verificar en el equipo. \item Revisar el programa que envía sus datos.}
+{\item El equipo dice estar en marcha, pero dejó de actualizar sus datos.}
+{Se podría decidir con valores que ya no son ciertos.}
+\ficha{MEDIA}{Terminó el paro programado y la línea sigue parada}{En los primeros minutos. Hay trabajo pendiente y la línea está parada.}
+{\item Si la línea está lista, arrancarla. \item Si no, averiguar qué falta; si hace falta más tiempo, declarar otro paro programado con su motivo.}
+{\item Terminó el tiempo previsto del paro programado y la línea no se ha arrancado.}
+{Desde ese momento cuenta como paro y baja el OEE.}
+\ficha{BAJA}{Al turno le quedan menos de 30 min para el límite de 7 h}{Antes de que se cumplan las 7 h. Es un aviso con margen para preparar el relevo.}
+{\item Preparar el relevo: responsable, trabajadores y observaciones. \item Cerrar el turno antes de las 7 h.}
+{\item El turno se acerca a su máximo de 7 h.}
+{Si no se cierra a tiempo, el turno pasa el límite.}
+\ficha{BAJA}{Modo ENSAYO: los datos de este equipo son inventados}{Antes de producir. Es un aviso: no detiene la producción.}
+{\item Apagar el modo ensayo en ese equipo antes de producir. \item Reiniciar el turno para no mezclar datos de prueba.}
+{\item El equipo está en modo de prueba de conexión y envía datos inventados.}
+{Las cifras no son reales; el informe y el registro del turno quedan marcados.}

@@ -1,0 +1,11 @@
+{
+    "_ayuda": "Copia este archivo como correo.local.json (en esta misma carpeta), llénalo y reinicia el SCADA con Iniciar SCADA.cmd. correo.local.json NO se sube a Git.",
+    "_gmail": "Con Gmail: activa la verificación en dos pasos y crea una contraseña de aplicación en https://myaccount.google.com/apppasswords. Usa esa clave de 16 letras, no tu contraseña normal.",
+    "servidor": "smtp.gmail.com",
+    "puerto": 465,
+    "seguro": true,
+    "usuario": "tu.correo@gmail.com",
+    "contrasena": "contraseña de aplicación de 16 letras",
+    "para": "destinatario@ejemplo.com",
+    "copia": ""
+}
